@@ -1,0 +1,63 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  render-free.yaml — Blueprint para o PLANO GRATUITO do Render
+#  Currículo 2027 (Sergio Gil)
+#
+#  Diferenças em relação ao render.yaml (Starter):
+#    · plan: free            → sem disco persistente
+#    · sem bloco disk:
+#    · sem DATA_DIR/UPLOADS_DIR (não há onde apontar)
+#    · RENDER_READONLY=true  → o /admin avisa que as alterações podem sumir
+#
+#  O que funciona no Free:
+#    ✔ site público completo (conteúdo semeado do dados.json a cada boot)
+#    ✔ logos e imagens (estão em public/, versionadas no Git)
+#    ✔ /health
+#    ✘ o que você salvar no /admin some no próximo deploy ou spin-down
+#    ✘ uploads (foto de perfil) somem
+#    ✘ a instância dorme após 15 min sem acesso (~50 s para acordar)
+#
+#  Para publicar conteúdo de forma permanente no Free: edite
+#  deploy/render/dados.json e faça commit. O app reaplica se o hash mudou.
+#
+#  Guia completo: deploy/render/LEIA-ME.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: curriculo-2027
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+
+    envVars:
+      # ── Versão do Node ──
+      # A fonte de verdade é o arquivo .node-version na raiz do repositório.
+      # Sem ele o Render pega o LTS mais novo (Node 26) e o better-sqlite3
+      # não compila. Não declare NODE_VERSION aqui: env var perde para o arquivo.
+
+      # ── Usuário do painel ──
+      - key: ADMIN_USER
+        value: admin
+
+      # ── Segredos: preencher no painel, nunca no Git ──
+      - key: ADMIN_PASS
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+      # ── Sem disco: o /admin avisa que as alterações podem não sobreviver ──
+      - key: RENDER_READONLY
+        value: "true"
+
+      # ── Semeadura ──
+      # Sem disco, o banco nasce do zero a cada boot — este arquivo é a fonte
+      # do conteúdo. Se ele mudar, o conteúdo é reaplicado (hash em _semente).
+      - key: DADOS_JSON
+        value: ./deploy/render/dados.json
+

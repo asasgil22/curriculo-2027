@@ -70,6 +70,43 @@ O `--aplicar` só toca em `.node-version` e `package.json`. Nunca escreve em
 
 ---
 
+## Plano gratuito (Free) — o mais simples
+
+Se você quer ficar no Free, use o arquivo **`render-free.yaml`** da raiz.
+
+> O Render só procura `render.yaml`. Para usar a variante Free, ou renomeie
+> `render-free.yaml` → `render.yaml`, ou crie o serviço pelo painel e escolha
+> **Free** em Instance Type.
+
+### O que funciona no Free
+
+| | |
+|---|---|
+| ✅ Site público completo | conteúdo vem do `dados.json` |
+| ✅ Logos e imagens | estão em `public/`, versionadas no Git |
+| ✅ `/health` | monitoramento |
+| ✅ Login do `/admin` | entra e edita |
+| ❌ O que salvar no `/admin` | **some** no próximo deploy ou spin-down |
+| ❌ Foto de perfil enviada | **some** |
+| ❌ Site sempre no ar | dorme após ~15 min sem acesso |
+
+### Como publicar conteúdo no Free
+
+Edite `deploy/render/dados.json`, faça commit e push. O app reaplica o conteúdo
+no boot (o hash em `_semente` garante que só reaplica quando o arquivo mudou):
+
+```
+[db] semente alterada: conteúdo de dados.json reaplicado.
+```
+
+### Quando migrar para o Starter
+
+Quando o painel `/admin` precisar valer de verdade, ou quando o site não puder
+dormir. Aí é só trocar `plan: free` → `plan: starter` e descomentar o bloco
+`disk:`.
+
+---
+
 ## Passo a passo — criar o serviço pelo Blueprint
 
 O `render.yaml` está **na raiz do repositório** (é onde o Render procura) e
