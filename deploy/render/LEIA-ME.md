@@ -14,6 +14,7 @@
 | `render.yaml` | Infraestrutura como código: o Render lê e cria o serviço sozinho |
 | `LEIA-ME.md` | Este guia |
 | `app.js.original` | Cópia do `app.js` antes do ajuste do Render (referência/rollback) |
+| `dados.json` | **Conteúdo do site no Render** — é este arquivo que você edita para publicar |
 
 ---
 
@@ -37,6 +38,43 @@ Traduzindo para o seu projeto:
 **Consequência prática:** no Free, o site é uma vitrine pública de **leitura**.
 Para mudar o conteúdo de forma permanente, edite `dados.json` e faça commit —
 o Render refaz o deploy e o banco é semeado de novo.
+
+---
+
+## Como publicar uma alteração de conteúdo (plano Free)
+
+Como não há disco, o banco é recriado a cada boot a partir de **um arquivo do
+repositório**: `deploy/render/dados.json`.
+
+```
+Editar deploy/render/dados.json  →  git commit  →  git push  →  Render refaz o deploy
+```
+
+O `render.yaml` já aponta a variável `DADOS_JSON` para esse arquivo. Sem ela, o
+Render usaria o `dados.json` da raiz — que tem seus contatos reais e está num
+repositório público.
+
+### Por que existe um segundo dados.json
+
+| Arquivo | Onde é usado | Contatos |
+|---|---|---|
+| `dados.json` (raiz) | iMac, v2, produção local | **reais** |
+| `deploy/render/dados.json` | só o Render | **placeholders** |
+
+O da raiz continua sendo o seu. O do Render é uma cópia com
+`seu-email@exemplo.com` e `(11) 99999-9999` no lugar dos seus dados.
+
+### Para publicar seu conteúdo de verdade no Render
+
+Troque os três campos no `deploy/render/dados.json`:
+
+```json
+"email": "seu-email@exemplo.com",
+"telefoneLink": "5511999999999",
+"telefoneExibicao": "(11) 99999-9999"
+```
+
+E faça commit. O repositório é público — os valores ficarão visíveis no GitHub.
 
 ---
 
@@ -161,6 +199,7 @@ https://curriculo-2027.onrender.com/health
 | `ADMIN_PASS` | *(você define no painel)* | ✅ **sem ela o login fica fechado (503)** |
 | `SESSION_SECRET` | *(64 hex, você define)* | ✅ recomendada |
 | `RENDER_READONLY` | `true` (Free) | — só informativa |
+| `DADOS_JSON` | `./deploy/render/dados.json` | ✅ no Free |
 | `DATA_DIR` | `/var/data` | só no plano com disco |
 
 ---

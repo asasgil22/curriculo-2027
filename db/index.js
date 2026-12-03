@@ -437,7 +437,10 @@ function semearSeVazio() {
     if (!bancoVazio()) return false;
     const fs = require("fs");
     const path = require("path");
-    const caminho = path.join(__dirname, "..", "dados.json");
+    // No Render (plano free) o conteúdo vive em deploy/render/dados.json,
+    // apontado por DADOS_JSON. Sem a variável, usa o dados.json da raiz.
+    const caminho =
+      process.env.DADOS_JSON || path.join(__dirname, "..", "dados.json");
     if (!fs.existsSync(caminho)) return false;
     importarJson(caminho);
     console.log("[db] banco vazio: dados.json importado na primeira execução.");

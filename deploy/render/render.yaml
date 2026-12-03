@@ -51,8 +51,14 @@ services:
       - key: SESSION_SECRET
         sync: false
 
+      # ── Fonte do conteúdo no plano Free ──
+      # Como não há disco, o banco é semeado a cada boot a partir deste
+      # arquivo. Para publicar uma alteração: edite-o e faça commit.
+      - key: DADOS_JSON
+        value: ./deploy/render/dados.json
+
       # ── Banco: usa o caminho padrão do projeto (data/curriculo.db) ──
-      # Em plano pago com disco, aponte para o disco montado:
+      # Em plano pago com disco, aponte para o disco montado e remova DADOS_JSON:
       # - key: DATA_DIR
       #   value: /var/data
 
