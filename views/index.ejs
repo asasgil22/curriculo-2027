@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= nome %> - Currículo Profissional</title>
+    <meta name="description" content="<%= cargo %> - <%= localizacao %>">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="<%= nome %> - <%= cargo %>">
+    <meta property="og:description" content="Currículo, projetos em Node.js e contato.">
+    <meta property="og:image" content="<%= typeof fotoUrl !== 'undefined' && fotoUrl ? fotoUrl : '' %>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    
+    <style>
+        :root { 
+            --bg-body-gradient: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%); 
+            --bg-card: rgba(17, 24, 39, 0.7); 
+            --bg-header: rgba(15, 23, 42, 0.85); 
+            --text-main: #f9fafb; 
+            --text-muted: #9ca3af; 
+            --text-header: #ffffff; 
+            --text-subtitle: #6b7280; 
+            --border-color: rgba(31, 41, 55, 0.6); 
+            --timeline-dot: #10b981; 
+            --input-bg: #111827; 
+            --input-border: #374151; 
+            --card-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.7); 
+        }
+        
+        body.light-mode { 
+            --bg-body-gradient: linear-gradient(135deg, #e6f0fa 0%, #f4f8fc 50%, #ffffff 100%); 
+            --bg-card: rgba(255, 255, 255, 0.82); 
+            --bg-header: #ffffff; 
+            --text-main: #0f172a; 
+            --text-muted: #475569; 
+            --text-header: #0f172a; 
+            --text-subtitle: #475569; 
+            --border-color: rgba(218, 230, 245, 0.8); 
+            --timeline-dot: #0f172a; 
+            --input-bg: #f8fafc; 
+            --input-border: #cbd5e1; 
+            --card-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04); 
+        }
+        
+        body { background: var(--bg-body-gradient); background-attachment: fixed; font-family: 'Inter', sans-serif; color: var(--text-main); -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
+        .content-card, .header-card, body { transition: border-color 0.4s ease, color 0.3s ease, background-color 0.4s ease; }
+        .main-container { max-width: 1140px; margin: 50px auto; padding: 0 24px; }
+        
+        /* ===== Preload v2: marca + anel de progresso real + saída cinematográfica ===== */
+        #preloader {
+            position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; overflow: hidden;
+            background: var(--bg-body-gradient);
+            transition: opacity .6s cubic-bezier(.22,1,.36,1), visibility .6s;
+        }
+        #preloader.fade-out { opacity: 0; visibility: hidden; }
+
+        /* malha de fundo que "respira" */
+        #preloader .pl-grid {
+            position: absolute; inset: -20%;
+            background-image:
+                linear-gradient(to right, rgba(16,185,129,.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16,185,129,.07) 1px, transparent 1px);
+            background-size: 46px 46px;
+            transform: perspective(600px) rotateX(52deg) translateY(12%);
+            animation: plGrid 14s linear infinite;
+            mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%);
+        }
+        @keyframes plGrid { from { background-position: 0 0; } to { background-position: 46px 46px; } }
+
+        /* halo que pulsa atrás do anel */
+        #preloader .pl-halo {
+            position: absolute; width: 420px; height: 420px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(16,185,129,.20) 0%, transparent 62%);
+            animation: plHalo 3.6s ease-in-out infinite;
+        }
+        @keyframes plHalo { 0%,100% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.08); opacity: .95; } }
+
+        .pl-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+
+        /* anel de progresso real */
+        .pl-ring { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+        .pl-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .pl-ring circle { fill: none; stroke-width: 4; }
+        .pl-ring .trilha { stroke: rgba(148,163,184,.16); }
+        .pl-ring .arco {
+            stroke: var(--timeline-dot); stroke-linecap: round;
+            stroke-dasharray: 377; stroke-dashoffset: 377;
+            filter: drop-shadow(0 0 10px rgba(16,185,129,.65));
+            transition: stroke-dashoffset .35s cubic-bezier(.22,1,.36,1);
+        }
+        .pl-marca {
+            font-size: 2rem; font-weight: 800; letter-spacing: -.03em;
+            background: linear-gradient(120deg, #f8fafc 0%, var(--timeline-dot) 55%, #f8fafc 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: plBrilho 3s linear infinite;
+        }
+        @keyframes plBrilho { from { background-position: 0% 50%; } to { background-position: 220% 50%; } }
+
+        /* ===== Raio com efeito de profusão no centro do anel ===== */
+        .pl-raio {
+            position: relative; width: 62px; height: 62px; display: grid; place-items: center;
+            color: var(--timeline-dot);
+            filter: drop-shadow(0 0 10px rgba(16,185,129,.85)) drop-shadow(0 0 26px rgba(16,185,129,.45));
+            animation: raioPulsa 2.4s ease-in-out infinite;
+        }
+        .pl-raio svg { width: 100%; height: 100%; display: block; }
+        @keyframes raioPulsa {
+            0%, 100% { transform: scale(.96); filter: drop-shadow(0 0 8px rgba(16,185,129,.7)) drop-shadow(0 0 20px rgba(16,185,129,.35)); }
+            50%      { transform: scale(1.06); filter: drop-shadow(0 0 16px rgba(16,185,129,1)) drop-shadow(0 0 40px rgba(16,185,129,.6)); }
+        }
+
+        /* ondas de choque que se expandem a partir do raio */
+        .pl-onda {
+            position: absolute; inset: 50% auto auto 50%; width: 62px; height: 62px;
+            margin: -31px 0 0 -31px; border-radius: 50%;
+            border: 1.5px solid var(--timeline-dot); opacity: 0; pointer-events: none;
+            animation: ondaRaio 2.8s cubic-bezier(.2,.6,.3,1) infinite;
+        }
+        .pl-onda:nth-child(2) { animation-delay: .7s; }
+        .pl-onda:nth-child(3) { animation-delay: 1.4s; }
+        .pl-onda:nth-child(4) { animation-delay: 2.1s; }
+        @keyframes ondaRaio {
+            0%   { transform: scale(.55); opacity: .85; border-width: 2px; }
+            70%  { opacity: .12; border-width: 1px; }
+            100% { transform: scale(2.5); opacity: 0; border-width: .5px; }
+        }
+
+        /* clarão radial que "acende" e apaga junto com o raio */
+        .pl-clarao {
+            position: absolute; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+            background: radial-gradient(circle, rgba(16,185,129,.42) 0%, rgba(16,185,129,.12) 38%, transparent 70%);
+            animation: claraoRaio 2.4s ease-in-out infinite;
+        }
+        @keyframes claraoRaio {
+            0%, 100% { transform: scale(.8); opacity: .45; }
+            50%      { transform: scale(1.15); opacity: .95; }
+        }
+
+        /* faíscas que saem do raio */
+        .pl-faisca {
+            position: absolute; width: 3px; height: 3px; border-radius: 50%;
+            background: var(--timeline-dot); box-shadow: 0 0 8px var(--timeline-dot);
+            opacity: 0; pointer-events: none;
+        }
+        .pl-faisca:nth-of-type(1) { top: 4px;   left: 50%; animation: faisca 2.6s ease-out infinite; }
+        .pl-faisca:nth-of-type(2) { top: 50%;   left: 6px; animation: faisca 2.6s ease-out .5s infinite; }
+        .pl-faisca:nth-of-type(3) { top: 50%;   right: 6px; animation: faisca 2.6s ease-out 1s infinite; }
+        .pl-faisca:nth-of-type(4) { bottom: 4px; left: 50%; animation: faisca 2.6s ease-out 1.5s infinite; }
+        @keyframes faisca {
+            0%   { opacity: 0; transform: translate(0,0) scale(.4); }
+            18%  { opacity: 1; transform: translate(0,0) scale(1.2); }
+            100% { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, -26px)) scale(.2); }
+        }
+        .pl-faisca:nth-of-type(1) { --fx: 4px;  --fy: -30px; }
+        .pl-faisca:nth-of-type(2) { --fx: -30px; --fy: 6px; }
+        .pl-faisca:nth-of-type(3) { --fx: 30px;  --fy: 6px; }
+        .pl-faisca:nth-of-type(4) { --fx: -4px; --fy: 30px; }
+
+        body.light-mode .pl-raio { color: #059669; filter: drop-shadow(0 0 10px rgba(5,150,105,.75)) drop-shadow(0 0 24px rgba(5,150,105,.35)); }
+        body.light-mode .pl-onda { border-color: #059669; }
+        body.light-mode .pl-clarao { background: radial-gradient(circle, rgba(5,150,105,.30) 0%, rgba(5,150,105,.10) 40%, transparent 70%); }
+
+        .pl-texto {
+            font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+            color: var(--text-muted); text-align: center; min-height: 1.2em;
+        }
+        .pl-texto b { color: var(--timeline-dot); font-weight: 800; }
+        .pl-pct { font-size: .72rem; font-weight: 700; color: var(--timeline-dot); letter-spacing: .12em; }
+
+        /* barra fina de largura total embaixo */
+        .pl-barra { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: rgba(148,163,184,.12); }
+        .pl-barra i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, transparent, var(--timeline-dot)); box-shadow: 0 0 12px var(--timeline-dot); transition: width .35s cubic-bezier(.22,1,.36,1); }
+
+        /* saída: o preloader "sobe" como cortina e o conteúdo entra */
+        #preloader.saindo .pl-center { animation: plSai .6s cubic-bezier(.4,0,1,1) forwards; }
+        @keyframes plSai { to { transform: translateY(-26px) scale(.94); opacity: 0; } }
+
+        /* conteúdo revelado em cascata */
+        .revelar-pronto { animation: plEntra .7s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes plEntra { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+        body.light-mode #preloader .pl-grid { opacity: .5; }
+        body.light-mode .pl-marca { background: linear-gradient(120deg, #0f172a 0%, #059669 55%, #0f172a 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; }
+
+        @media (prefers-reduced-motion: reduce) {
+            #preloader .pl-grid, #preloader .pl-halo, .pl-marca, .pl-raio, .pl-onda, .pl-clarao, .pl-faisca { animation: none !important; }
+            .pl-onda, .pl-faisca { display: none; }
+        }
+        
+        .theme-toggle-btn { position: fixed; top: 15px; right: 25px; z-index: 1050; background-color: var(--text-main); color: var(--bg-card); border: none; padding: 4px 10px; font-weight: 500; font-size: 0.75rem; text-transform: uppercase; border-radius: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.3s ease;}
+        .theme-toggle-btn:hover { transform: scale(1.05); }
+        .floating-action-whatsapp { position: fixed; bottom: 25px; right: 25px; z-index: 1040; background-color: #25D366; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; animation: pulseBtn 2s infinite; }
+        
+        .content-card, .header-card { backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 24px; box-shadow: var(--card-shadow); }
+        .header-card { background-color: var(--bg-header); padding: 45px; margin-bottom: 35px; }
+        .profile-img { width: 120px; height: 120px; object-fit: cover; border: 4px solid rgba(255,255,255,0.1); border-radius: 50%; box-shadow: 0 10px 20px rgba(0,0,0,0.3); transform-style: preserve-3d; }
+        
+        .header-title { font-size: 3rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text-header) !important; }
+        .header-subtitle { color: var(--text-muted); font-size: 1.3rem; font-weight: 500; margin-bottom: 12px; }
+        
+        .contact-pill { background-color: rgba(255,255,255,0.08); color: #f8fafc; padding: 8px 18px; border-radius: 30px; font-size: 0.85rem; display: inline-block; margin-right: 10px; margin-top: 12px; text-decoration: none; border: 1px solid rgba(255,255,255,0.05); transition: all 0.3s ease; }
+        .contact-pill:hover { background-color: var(--timeline-dot); color: #fff; border-color: var(--timeline-dot); }
+        
+        body.light-mode .contact-pill { background-color: rgba(15, 23, 42, 0.05); color: #0f172a; border-color: rgba(15, 23, 42, 0.1); }
+        body.light-mode .contact-pill:hover { background-color: var(--timeline-dot); color: #fff; border-color: var(--timeline-dot); }
+        body.light-mode .btn-outline-light { color: #0f172a; border-color: #cbd5e1; }
+        body.light-mode .btn-outline-light:hover { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+        .marquee-wrapper { overflow: hidden; position: relative; width: 100%; display: flex; margin-bottom: 35px; padding: 15px 0; mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 90%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 10%, rgba(0,0,0,1) 90%, rgba(0,0,0,0) 100%); }
+        .marquee-content { display: flex; width: fit-content; animation: scroll-marquee 25s linear infinite; }
+        .marquee-content:hover { animation-play-state: paused; }
+        .marquee-group { display: flex; flex-shrink: 0; justify-content: space-around; gap: 1.2rem; padding-right: 1.2rem; }
+        .marquee-tag { background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px 24px; border-radius: 50px; font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); backdrop-filter: blur(16px); transition: all 0.3s ease; cursor: default; }
+        .marquee-tag:hover { border-color: var(--timeline-dot); color: var(--timeline-dot); transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .marquee-tag i { color: var(--timeline-dot); font-size: 1.1rem; }
+        
+        @keyframes scroll-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        .content-card { background-color: var(--bg-card); padding: 40px; margin-bottom: 35px; }
+        .section-title { font-size: 1.15rem; text-transform: uppercase; font-weight: 700; color: var(--text-main); margin-bottom: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+        .section-title i { color: var(--timeline-dot); }
+        
+        .stat-card { text-align: center; padding: 15px; background-color: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); cursor: pointer; transform-style: preserve-3d; }
+        .stat-number { font-size: 1.75rem; font-weight: 700; color: var(--timeline-dot); transform: translateZ(20px); }
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; transform: translateZ(10px); }
+        
+        .timeline { position: relative; padding-left: 30px; border-left: 2px solid var(--border-color); }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-item::before { content: ''; position: absolute; left: -37px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background-color: var(--timeline-dot); border: 2px solid var(--bg-card); box-shadow: 0 0 0 4px var(--border-color); transition: all 0.3s ease; }
+        .timeline-item:hover::before { background-color: var(--bg-card); border-color: var(--timeline-dot); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+        
+        .time-date { font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--timeline-dot); margin-bottom: 6px; }
+        .time-title { font-size: 1.2rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px; }
+        .time-institution { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 12px; }
+        .time-desc { font-size: 0.925rem; color: var(--text-muted); }
+        
+        .progress-custom { background-color: var(--border-color); border-radius: 10px; height: 8px; overflow: hidden; }
+        .progress-bar-custom { background: linear-gradient(90deg, #38bdf8, var(--timeline-dot)); border-radius: 10px; }
+        .form-label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); margin-bottom: 8px; }
+        .form-control { background-color: var(--input-bg); border: 1px solid var(--input-border); border-radius: 14px; padding: 14px 18px; color: var(--text-main); }
+        .whatsapp-card { background-color: var(--bg-card) !important; border: 1px solid var(--border-color) !important; }
+        .whatsapp-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background-color: #25D366; border-radius: 24px 0 0 24px; }
+        .btn-whatsapp-block { background: linear-gradient(135deg, #25D366 0%, #128C7E 100%) !important; color: #ffffff !important; border: none; border-radius: 14px; padding: 16px; font-weight: 600; }
+        
+        .footer-custom { text-align: center; padding: 30px 15px; margin-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+        .footer-custom span { color: var(--timeline-dot); font-weight: 700; }
+
+
+        /* Projetos */
+        .proj-chip { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 50px; padding: 6px 16px; font-size: 0.8rem; font-weight: 600; margin: 0 8px 8px 0; transition: all 0.25s ease; }
+        .proj-chip:hover, .proj-chip.active { color: #fff; background: var(--timeline-dot); border-color: var(--timeline-dot); }
+        .proj-card { height: 100%; display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; overflow: hidden; transition: transform 0.3s ease, border-color 0.3s ease; }
+        .proj-card:hover { transform: translateY(-4px); border-color: var(--timeline-dot); }
+        .proj-img { width: 100%; height: 150px; object-fit: cover; }
+        .proj-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+        .proj-num { font-size: 0.75rem; font-weight: 700; color: var(--timeline-dot); letter-spacing: 1px; }
+        .proj-nome { font-size: 1.1rem; font-weight: 600; margin: 4px 0 8px; }
+        .proj-desc { font-size: 0.9rem; color: var(--text-muted); flex: 1; }
+        .proj-result { font-size: 0.82rem; font-weight: 600; color: var(--timeline-dot); margin-bottom: 10px; }
+        .proj-badge { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; margin: 0 6px 6px 0; border-radius: 50px; background: rgba(16,185,129,0.12); color: var(--timeline-dot); }
+        .proj-links a { font-size: 0.82rem; font-weight: 600; margin-right: 14px; text-decoration: none; color: var(--text-main); }
+        .proj-links a:hover { color: var(--timeline-dot); }
+
+        /* ---- Cards de projeto v2: capa com ícone + aura + hover ---- */
+        .proj-card { position: relative; }
+        .proj-card::after {
+            content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+            background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%), rgba(16,185,129,0.10), transparent 40%);
+            opacity: 0; transition: opacity 0.35s ease;
+        }
+        .proj-card:hover::after { opacity: 1; }
+        .proj-capa {
+            position: relative; height: 132px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: linear-gradient(135deg, rgba(16,185,129,0.18) 0%, rgba(30,27,75,0.65) 55%, rgba(2,6,23,0.9) 100%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .proj-capa::before {
+            content: ""; position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(16,185,129,0.22) 1px, transparent 1px);
+            background-size: 14px 14px; opacity: 0.55;
+            mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 78%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 25%, transparent 78%);
+        }
+        .proj-capa-icone {
+            position: relative; font-size: 2.6rem; line-height: 1; color: var(--timeline-dot);
+            filter: drop-shadow(0 0 18px rgba(16,185,129,0.55)); transition: transform 0.35s ease;
+        }
+        .proj-card:hover .proj-capa-icone { transform: scale(1.12) rotate(-4deg); }
+        .proj-live {
+            position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 4px 9px; border-radius: 50px; color: var(--timeline-dot);
+            background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35);
+            backdrop-filter: blur(6px);
+        }
+        .proj-live .ponto {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--timeline-dot);
+            box-shadow: 0 0 0 0 rgba(16,185,129,0.7); animation: pulsoLive 2s infinite;
+        }
+        @keyframes pulsoLive {
+            0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.65); }
+            70%  { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+        }
+        .proj-rodape {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color);
+        }
+        .proj-abrir {
+            display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 700;
+            text-decoration: none; color: var(--text-main); padding: 7px 15px; border-radius: 50px;
+            border: 1px solid var(--border-color); background: rgba(16,185,129,0.06); transition: all 0.25s ease;
+        }
+        .proj-abrir:hover { color: #04241a; background: var(--timeline-dot); border-color: var(--timeline-dot); }
+        .proj-abrir i { transition: transform 0.25s ease; }
+        .proj-abrir:hover i { transform: translate(2px, -2px); }
+        .proj-host { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); letter-spacing: 0.02em; }
+
+        /* ---- Logo do projeto no lugar do ícone ---- */
+        .proj-capa-logo {
+            position: relative; max-height: 78px; max-width: 68%; width: auto; height: auto;
+            object-fit: contain; transition: transform 0.35s ease;
+            filter: drop-shadow(0 6px 20px rgba(0,0,0,0.55));
+        }
+        .proj-card:hover .proj-capa-logo { transform: scale(1.06); }
+        .proj-capa.logo-cheia { background: #0b1220; }
+        .proj-capa.logo-cheia::before { opacity: 0.25; }
+        .proj-capa.logo-cheia::after {
+            content: ""; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--proj-cor, #10b981) 22%, transparent) 0%, transparent 62%);
+            mix-blend-mode: screen;
+        }
+
+        /* ---- Cor própria de cada projeto ---- */
+        .proj-card.proj-cor { border-color: color-mix(in srgb, var(--proj-cor) 28%, var(--border-color)); }
+        .proj-card.proj-cor:hover { border-color: var(--proj-cor); box-shadow: 0 18px 40px -22px var(--proj-cor); }
+        .proj-card.proj-cor::after {
+            background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%),
+                        color-mix(in srgb, var(--proj-cor) 16%, transparent), transparent 42%);
+        }
+        .proj-card.proj-cor .proj-capa {
+            background: linear-gradient(135deg,
+                        color-mix(in srgb, var(--proj-cor) 26%, transparent) 0%,
+                        rgba(30,27,75,0.55) 55%, rgba(2,6,23,0.92) 100%);
+            border-bottom-color: color-mix(in srgb, var(--proj-cor) 30%, var(--border-color));
+        }
+        .proj-card.proj-cor .proj-capa::before {
+            background-image: radial-gradient(color-mix(in srgb, var(--proj-cor) 45%, transparent) 1px, transparent 1px);
+        }
+        .proj-card.proj-cor .proj-capa-icone { color: var(--proj-cor); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--proj-cor) 60%, transparent)); }
+        .proj-card.proj-cor .proj-num { color: var(--proj-cor); }
+        .proj-card.proj-cor .proj-result { color: var(--proj-cor); }
+        .proj-card.proj-cor .proj-badge {
+            background: color-mix(in srgb, var(--proj-cor) 14%, transparent);
+            color: var(--proj-cor);
+            border: 1px solid color-mix(in srgb, var(--proj-cor) 22%, transparent);
+        }
+        .proj-card.proj-cor .proj-live {
+            color: var(--proj-cor);
+            background: color-mix(in srgb, var(--proj-cor) 16%, transparent);
+            border-color: color-mix(in srgb, var(--proj-cor) 40%, transparent);
+        }
+        .proj-card.proj-cor .proj-live .ponto { background: var(--proj-cor); }
+        .proj-card.proj-cor .proj-abrir { background: color-mix(in srgb, var(--proj-cor) 8%, transparent); }
+        .proj-card.proj-cor .proj-abrir:hover {
+            background: var(--proj-cor); border-color: var(--proj-cor);
+            color: #06110d;
+        }
+        .proj-card.proj-cor .proj-nome {
+            color: color-mix(in srgb, var(--proj-cor) 55%, var(--text-main));
+            transition: color 0.3s ease;
+        }
+        .proj-card.proj-cor:hover .proj-nome { color: var(--proj-cor); }
+        body.light-mode .proj-card.proj-cor .proj-nome { color: color-mix(in srgb, var(--proj-cor) 35%, #0b1220); }
+
+        /* ===== Cards de projeto no MODO CLARO (legibilidade) ===== */
+        body.light-mode .proj-card {
+            background: #ffffff;
+            border-color: color-mix(in srgb, var(--proj-cor, #10b981) 30%, #dbe6f3);
+            box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18);
+        }
+        body.light-mode .proj-card:hover {
+            box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--proj-cor, #10b981) 55%, rgba(15,23,42,.25));
+        }
+        /* capa clara com a cor do projeto, sem escurecer a logo */
+        body.light-mode .proj-capa.logo-cheia { background: #f4f8fd; }
+        body.light-mode .proj-capa.logo-cheia::before { opacity: .35; }
+        body.light-mode .proj-capa {
+            background: linear-gradient(135deg,
+                color-mix(in srgb, var(--proj-cor, #10b981) 16%, #ffffff) 0%,
+                #ffffff 70%);
+            border-bottom-color: color-mix(in srgb, var(--proj-cor, #10b981) 26%, #e2ebf5);
+        }
+        body.light-mode .proj-capa::before {
+            background-image: radial-gradient(color-mix(in srgb, var(--proj-cor, #10b981) 55%, transparent) 1px, transparent 1px);
+            opacity: .45;
+        }
+        /* a logo da IPTV tem fundo preto: um halo suave a destaca no branco */
+        body.light-mode .proj-capa-logo { filter: drop-shadow(0 6px 16px rgba(15, 23, 42, 0.18)); }
+        /* textos com contraste alto */
+        body.light-mode .proj-desc { color: #334155; }
+        body.light-mode .proj-result { color: color-mix(in srgb, var(--proj-cor, #10b981) 62%, #0f172a); }
+        body.light-mode .proj-badge {
+            background: color-mix(in srgb, var(--proj-cor, #10b981) 14%, #ffffff);
+            color: color-mix(in srgb, var(--proj-cor, #10b981) 55%, #0f172a);
+            border-color: color-mix(in srgb, var(--proj-cor, #10b981) 32%, #e2ebf5);
+        }
+        body.light-mode .proj-live {
+            color: color-mix(in srgb, var(--proj-cor, #10b981) 55%, #0f172a);
+            background: color-mix(in srgb, var(--proj-cor, #10b981) 14%, #ffffff);
+            border-color: color-mix(in srgb, var(--proj-cor, #10b981) 45%, #dbe6f3);
+        }
+        body.light-mode .proj-live .ponto { background: var(--proj-cor, #10b981); }
+        body.light-mode .proj-host { color: #64748b; }
+        body.light-mode .proj-abrir {
+            color: #0f172a;
+            background: #ffffff;
+            border-color: color-mix(in srgb, var(--proj-cor, #10b981) 34%, #dbe6f3);
+        }
+        body.light-mode .proj-abrir:hover {
+            background: color-mix(in srgb, var(--proj-cor, #10b981) 78%, #0f172a);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        body.light-mode .proj-card.proj-cor::after {
+            background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%),
+                        color-mix(in srgb, var(--proj-cor, #10b981) 12%, transparent), transparent 42%);
+        }
+        /* etiquetas de filtro (Todos / Node.js / ...) legíveis no branco */
+        body.light-mode .proj-chip { background: #ffffff; color: #334155; border-color: #dbe6f3; }
+        body.light-mode .proj-chip:hover,
+        body.light-mode .proj-chip.active { background: var(--timeline-dot); color: #ffffff; border-color: var(--timeline-dot); }
+
+        /* container do radar: quadrado, sem esticar os rótulos */
+        .radar-box {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            aspect-ratio: 1 / 1;
+        }
+        .radar-box canvas { display: block; width: 100% !important; height: 100% !important; }
+
+        @keyframes pulseBtn { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+        /* ══════════════════════════════════════════════════════════
+           PRÉVIA — recursos modernos de layout
+           1. View Transitions      2. text-wrap: balance
+           3. Scroll-driven anims   4. Scrollbar + ::selection
+           8. Fonte variável (Inter)
+           ══════════════════════════════════════════════════════════ */
+
+        /* ---- 8. Fonte variável: interpolação suave de peso ---- */
+        html { font-optical-sizing: auto; }
+
+        /* ---- 2. Tipografia equilibrada ---- */
+        .header-title,
+        .section-title,
+        .proj-nome,
+        .time-title,
+        .pl-texto { text-wrap: balance; }
+        .proj-desc, .time-desc, .header-subtitle { text-wrap: pretty; }
+
+        /* ---- 4. Scrollbar e seleção na cor do projeto ---- */
+        * { scrollbar-width: thin; scrollbar-color: var(--timeline-dot) transparent; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: color-mix(in srgb, var(--timeline-dot) 55%, transparent);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--timeline-dot); background-clip: content-box; }
+        ::selection { background: color-mix(in srgb, var(--timeline-dot) 30%, transparent); color: var(--text-main); }
+
+        /* ---- 3. Scroll-driven: os cards entram ao aparecer, sem JS ---- */
+        @supports (animation-timeline: view()) {
+            @media (prefers-reduced-motion: no-preference) {
+                .content-card {
+                    animation: cardEntra linear backwards;
+                    animation-timeline: view();
+                    animation-range: entry 0% entry 30%;
+                }
+                @keyframes cardEntra {
+                    from { opacity: 0; transform: translateY(18px); }
+                    to   { opacity: 1; transform: none; }
+                }
+                /* títulos ganham sublinhado que cresce ao entrar */
+                .section-title::after {
+                    content: "";
+                    position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+                    background: var(--timeline-dot);
+                    transform-origin: left;
+                    animation: linhaCresce linear backwards;
+                    animation-timeline: view();
+                    animation-range: entry 0% entry 45%;
+                }
+                @keyframes linhaCresce { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+            }
+        }
+        .section-title { position: relative; }
+
+
+        /* ══════════════════════════════════════════════════════════
+           CARD WHATSAPP — destaque verde moderno
+           Respeita o design: mesmo raio 24px, mesmo --bg-card,
+           mesma borda. Só ganha cor própria, brilho e movimento.
+           ══════════════════════════════════════════════════════════ */
+        .whatsapp-card {
+            --wa-1: #25D366;
+            --wa-2: #128C7E;
+            --wa-3: #0b6b5f;
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background-color: var(--bg-card) !important;
+            border: 1px solid color-mix(in srgb, var(--wa-1) 32%, var(--border-color)) !important;
+            box-shadow:
+                0 20px 30px -10px rgba(0, 0, 0, 0.55),
+                0 0 0 1px color-mix(in srgb, var(--wa-1) 10%, transparent),
+                0 0 42px -14px color-mix(in srgb, var(--wa-1) 55%, transparent);
+            transition: box-shadow .5s ease, border-color .5s ease, transform .5s ease;
+        }
+        .whatsapp-card:hover {
+            border-color: color-mix(in srgb, var(--wa-1) 55%, var(--border-color)) !important;
+            box-shadow:
+                0 26px 40px -12px rgba(0, 0, 0, 0.6),
+                0 0 0 1px color-mix(in srgb, var(--wa-1) 22%, transparent),
+                0 0 70px -12px color-mix(in srgb, var(--wa-1) 70%, transparent);
+        }
+
+        /* ---- 1. faixa lateral: vira um gradiente que respira ---- */
+        .whatsapp-card::before {
+            width: 5px;
+            background: linear-gradient(180deg, var(--wa-1), var(--wa-2) 55%, var(--wa-3));
+            background-size: 100% 220%;
+            animation: waFaixa 7s ease-in-out infinite;
+        }
+        @keyframes waFaixa {
+            0%, 100% { background-position: 0% 0%; }
+            50%      { background-position: 0% 100%; }
+        }
+
+        /* ---- 2. brilho ambiente no canto: um halo verde suave ---- */
+        .whatsapp-card::after {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            top: -40%; right: -20%;
+            width: 380px; height: 380px;
+            border-radius: 50%;
+            background: radial-gradient(circle,
+                color-mix(in srgb, var(--wa-1) 22%, transparent) 0%,
+                color-mix(in srgb, var(--wa-2) 10%, transparent) 42%,
+                transparent 70%);
+            filter: blur(24px);
+            animation: waHalo 9s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes waHalo {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1);    opacity: .75; }
+            50%      { transform: translate3d(-18px, 14px, 0) scale(1.12); opacity: 1; }
+        }
+
+        /* ---- 3. o título ganha ícone em selo verde ---- */
+        .whatsapp-card .section-title { position: relative; }
+        .whatsapp-card .section-title .bi-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px; height: 38px;
+            margin-right: 12px !important;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--wa-1), var(--wa-2));
+            box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--wa-1) 80%, transparent);
+            vertical-align: middle;
+        }
+
+        /* ---- 4. inputs que acendem verde ao focar ---- */
+        .whatsapp-card .form-control {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 14px;
+            transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+        }
+        .whatsapp-card .form-control::placeholder { color: var(--text-subtitle); }
+        .whatsapp-card .form-control:focus {
+            border-color: var(--wa-1);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--wa-1) 18%, transparent);
+            background-color: color-mix(in srgb, var(--input-bg) 88%, var(--wa-3));
+        }
+
+        /* ---- 5. botão: gradiente, brilho que varre e seta que desliza ---- */
+        .btn-whatsapp-block {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            padding: 17px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            background: linear-gradient(135deg, var(--wa-1) 0%, var(--wa-2) 100%) !important;
+            box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--wa-1) 85%, transparent);
+            transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+        }
+        .btn-whatsapp-block::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(105deg,
+                transparent 30%,
+                rgba(255,255,255,.42) 48%,
+                transparent 66%);
+            transform: translateX(-120%);
+            animation: waVarredura 5.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes waVarredura {
+            0%, 62% { transform: translateX(-120%); }
+            86%     { transform: translateX(120%); }
+            100%    { transform: translateX(120%); }
+        }
+        .btn-whatsapp-block:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 20px 36px -12px color-mix(in srgb, var(--wa-1) 95%, transparent);
+        }
+        .btn-whatsapp-block:active { transform: translateY(0); }
+
+        /* ---- 6. modo claro: fundo branco, brilho mais contido ---- */
+        body.light-mode .whatsapp-card {
+            background-color: #ffffff !important;
+            border-color: color-mix(in srgb, var(--wa-1) 26%, var(--border-color)) !important;
+            box-shadow:
+                0 18px 28px -14px rgba(15, 23, 42, 0.18),
+                0 0 34px -16px color-mix(in srgb, var(--wa-1) 45%, transparent);
+        }
+        body.light-mode .whatsapp-card::after {
+            background: radial-gradient(circle,
+                color-mix(in srgb, var(--wa-1) 14%, transparent) 0%,
+                transparent 68%);
+        }
+        body.light-mode .whatsapp-card .form-control {
+            background-color: #f8fafc;
+            border-color: #dbe4ee;
+        }
+
+        /* ---- 7. respeita quem pediu menos movimento ---- */
+        @media (prefers-reduced-motion: reduce) {
+            .whatsapp-card::before,
+            .whatsapp-card::after,
+            .btn-whatsapp-block::before { animation: none !important; }
+        }
+
+        /* ══════════════════════════════════════════════════════════
+           PRELOADER v3 — aurora líquida
+           Canvas 2D com blobs em gradiente radial + blur.
+           Sem WebGL, sem lib, ~40 linhas. Roda em qualquer aparelho.
+           ══════════════════════════════════════════════════════════ */
+        #pl-aurora {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            opacity: .55;
+            filter: blur(28px) saturate(.85);
+            transform: scale(1.08);   /* o blur come as bordas, isso compensa */
+        }
+        /* véu suave por cima, para o texto respirar */
+        #preloader .pl-veu {
+            position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background:
+                radial-gradient(ellipse 58% 46% at 50% 46%,
+                    color-mix(in srgb, var(--bg-main) 62%, transparent) 0%,
+                    color-mix(in srgb, var(--bg-main) 78%, transparent) 55%,
+                    var(--bg-main) 100%),
+                linear-gradient(180deg,
+                    color-mix(in srgb, var(--bg-main) 55%, transparent) 0%,
+                    transparent 22%,
+                    transparent 78%,
+                    color-mix(in srgb, var(--bg-main) 65%, transparent) 100%);
+        }
+        /* a grade antiga fica mais discreta */
+        #preloader .pl-grid { opacity: .35; }
+        /* o halo antigo sai: a aurora já dá o brilho */
+        #preloader .pl-halo { display: none; }
+        /* as ondas de choque ficam mais sutis */
+        #preloader .pl-onda { border-color: color-mix(in srgb, var(--timeline-dot) 30%, transparent); }
+
+        /* ---- 1. View Transitions entre páginas ---- */
+        @view-transition { navigation: auto; }
+        ::view-transition-old(root) { animation: 220ms ease-out both vtSai; }
+        ::view-transition-new(root) { animation: 320ms ease-out both vtEntra; }
+        @keyframes vtSai   { to { opacity: 0; transform: scale(.99); } }
+        @keyframes vtEntra { from { opacity: 0; transform: scale(1.01); } }
+        /* nome próprio para o cabeçalho: ele "voa" entre index e admin */
+        .header-card { view-transition-name: cabecalho; }
+
+        /* respeita quem pediu menos movimento */
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+            .content-card, .section-title::after { animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="preloader">
+    <canvas id="pl-aurora"></canvas>
+    <div class="pl-veu"></div>
+    <div class="pl-grid"></div>
+    <div class="pl-halo"></div>
+    <div class="pl-center">
+        <div class="pl-ring">
+            <svg viewBox="0 0 132 132" aria-hidden="true">
+                <circle class="trilha" cx="66" cy="66" r="60"></circle>
+                <circle class="arco" id="pl-arco" cx="66" cy="66" r="60"></circle>
+            </svg>
+            <div class="pl-clarao"></div>
+            <div class="pl-onda"></div>
+            <div class="pl-onda"></div>
+            <div class="pl-onda"></div>
+            <div class="pl-onda"></div>
+            <span class="pl-faisca"></span>
+            <span class="pl-faisca"></span>
+            <span class="pl-faisca"></span>
+            <span class="pl-faisca"></span>
+            <div class="pl-raio" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.5 2 4 13.2h6.1L9.2 22 19.6 10.3h-6.4L13.5 2Z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="pl-texto" id="pl-texto">Preparando o currículo<b>.</b></div>
+        <div class="pl-pct" id="pl-pct">0%</div>
+    </div>
+    <div class="pl-barra"><i id="pl-barra"></i></div>
+</div>
+
+<button class="btn theme-toggle-btn secao-botoes-ignorar" onclick="alternarTema()"><i id="theme-icon" class="bi bi-sun-fill"></i> <span id="theme-text">Claro</span></button>
+<a href="#contato" class="floating-action-whatsapp secao-botoes-ignorar"><i class="bi bi-whatsapp"></i></a>
+
+<div class="main-container" id="area-curriculo">
+    
+    <div class="card header-card">
+        <div class="row align-items-center text-center text-md-start">
+            <div class="col-md-auto mb-4 mb-md-0 pe-md-4">
+                <img src="<%= typeof fotoUrl !== 'undefined' && fotoUrl ? fotoUrl : 'https://media.licdn.com/dms/image/v2/D4D03AQFFUGOWZq99eA/profile-displayphoto-crop_800_800/B4DZ49IDv2KAAI-/0/1779141985785?e=1780531200&v=beta&t=nhqjBOUx95K8WwqDIHwiz4trrtl13I2bSt59WeseVvE' %>" alt="<%= nome %>" class="profile-img" data-tilt data-tilt-scale="1.05" data-tilt-max="15">
+            </div>
+            <div class="col-md">
+                <h1 class="header-title"><%= nome %></h1>
+                
+                <p class="header-subtitle"><%= cargo %></p>
+                
+                <div class="mt-3">
+                    <a href="mailto:<%= email %>" class="contact-pill"><i class="bi bi-envelope-fill me-2"></i><%= email %></a>
+                    <a href="tel:<%= telefoneLink %>" class="contact-pill"><i class="bi bi-telephone-fill me-2"></i><%= telefoneExibicao %></a>
+                    <span class="contact-pill"><i class="bi bi-geo-alt-fill me-2"></i><%= localizacao %></span>
+                </div>
+            </div>
+            <div class="col-md-auto mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-2 justify-content-center secao-botoes-ignorar">
+                <button onclick="baixarCurriculoPDF()" class="btn btn-outline-light rounded-pill px-4 py-2">
+                    <i class="bi bi-file-earmark-pdf-fill me-2"></i>Baixar PDF
+                </button>
+                <a href="#contato" class="btn btn-outline-light rounded-pill px-4 py-2">
+                    <i class="bi bi-mailbox me-2"></i>Fale Comigo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="marquee-wrapper secao-botoes-ignorar">
+        <div class="marquee-content">
+            <div class="marquee-group">
+                <% tecnologias.forEach(tech => { %> <span class="marquee-tag"><i class="bi <%= tech.icone %>"></i> <%= tech.nome %></span> <% }) %>
+            </div>
+            <div class="marquee-group">
+                <% tecnologias.forEach(tech => { %> <span class="marquee-tag"><i class="bi <%= tech.icone %>"></i> <%= tech.nome %></span> <% }) %>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4 g-3">
+        <% if (typeof estatisticas !== 'undefined' && estatisticas && estatisticas.length > 0) { %>
+            <% estatisticas.forEach((stat, index) => { %>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card" data-tilt data-tilt-max="15" data-tilt-speed="400" data-tilt-glare="true" data-tilt-max-glare="0.2">
+                        <div class="stat-number"><%= stat.numero %></div>
+                        <div class="stat-label"><%= stat.label %></div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="col-6 col-md-3"><div class="stat-card" data-tilt data-tilt-glare="true" data-tilt-max-glare="0.2"><div class="stat-number">+14</div><div class="stat-label">Anos de Bagagem</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" data-tilt data-tilt-glare="true" data-tilt-max-glare="0.2"><div class="stat-number">2</div><div class="stat-label">Hospitais Liderados</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" data-tilt data-tilt-glare="true" data-tilt-max-glare="0.2"><div class="stat-number">3</div><div class="stat-label">Países Atendidos</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-card" data-tilt data-tilt-glare="true" data-tilt-max-glare="0.2"><div class="stat-number">100%</div><div class="stat-label">Multidisciplinar</div></div></div>
+        <% } %>
+    </div>
+
+            <div class="card content-card d-lg-none" id="experiencia-mobile">
+        <div class="section-title"><i class="bi bi-briefcase-fill me-2"></i> Experiência Profissional</div>
+        <div class="timeline">
+            <% experiencias.forEach((exp, index) => { %>
+                <div class="timeline-item">
+                    <div class="time-date"><%= exp.periodo %></div>
+                    <div class="time-title"><%= exp.cargo %></div>
+                    <div class="time-institution"><%= exp.empresa %></div>
+                    <div class="time-desc">
+                        <ul><% exp.atividades.forEach(ativ => { %> <li><%= ativ %></li> <% }) %></ul>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <% if (typeof projetos !== 'undefined' && projetos && projetos.length > 0) {
+        const stacksUnicas = [...new Set(projetos.flatMap(p => p.stack || []))]; %>
+    <div class="card content-card d-none d-lg-block" id="projetos">
+        <div class="section-title"><i class="bi bi-rocket-takeoff-fill me-2"></i> Meus Últimos Projetos</div>
+        <div class="mb-3 secao-botoes-ignorar">
+            <button type="button" class="proj-chip active" data-f="todos">Todos</button>
+            <% stacksUnicas.forEach(s => { %><button type="button" class="proj-chip" data-f="<%= s %>"><%= s %></button><% }) %>
+        </div>
+        <div class="row g-3">
+            <% projetos.forEach((p, i) => { %>
+                <div class="col-md-6 col-lg-4 proj-item" data-stack="<%= (p.stack || []).join('|') %>">
+                    <div class="proj-card<%= p.cor ? ' proj-cor' : '' %>"<% if (p.cor) { %> style="--proj-cor: <%= p.cor %>"<% } %>>
+                        <% if (p.imagem) { %>
+                            <img class="proj-img" src="<%= p.imagem %>" alt="<%= p.nome %>" loading="lazy">
+                        <% } else if (p.logo) { %>
+                            <div class="proj-capa logo-cheia">
+                                <img class="proj-capa-logo" src="<%= p.logo %>" alt="Logo de <%= p.nome %>" loading="lazy">
+                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
+                            </div>
+                        <% } else { %>
+                            <div class="proj-capa">
+                                <i class="bi <%= p.icone || 'bi-code-slash' %> proj-capa-icone"></i>
+                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
+                            </div>
+                        <% } %>
+                        <div class="proj-body">
+                            <%# numeração visível apenas no painel admin, para localizar o card %>
+                            <div class="proj-nome"><%= p.nome %></div>
+                            <div class="proj-desc mb-3"><%= p.descricao %></div>
+                            <% if (p.resultado) { %><div class="proj-result"><i class="bi bi-graph-up-arrow me-1"></i><%= p.resultado %></div><% } %>
+                            <div class="mb-2"><% (p.stack || []).forEach(s => { %><span class="proj-badge"><%= s %></span><% }) %></div>
+                            <div class="proj-rodape secao-botoes-ignorar">
+                                <% if (p.demo) { %>
+                                    <a class="proj-abrir" href="<%= p.demo %>" target="_blank" rel="noopener noreferrer">
+                                        Abrir projeto <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                    <span class="proj-host"><%= String(p.demo).replace(/^https?:\/\//, '').replace(/\/$/, '') %></span>
+                                <% } else if (p.repo) { %>
+                                    <a class="proj-abrir" href="<%= p.repo %>" target="_blank" rel="noopener noreferrer">
+                                        Ver código <i class="bi bi-github"></i>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+    <% } %>
+
+    <% if (typeof projetos !== 'undefined' && projetos && projetos.length > 0) {
+        const stacksUnicasM = [...new Set(projetos.flatMap(p => p.stack || []))]; %>
+    <div class="card content-card d-lg-none" id="projetos-mobile">
+        <div class="section-title"><i class="bi bi-rocket-takeoff-fill me-2"></i> Meus Últimos Projetos</div>
+        <div class="mb-3 secao-botoes-ignorar">
+            <button type="button" class="proj-chip active" data-f="todos">Todos</button>
+            <% stacksUnicasM.forEach(s => { %><button type="button" class="proj-chip" data-f="<%= s %>"><%= s %></button><% }) %>
+        </div>
+        <div class="row g-3">
+            <% projetos.forEach((p, i) => { %>
+                <div class="col-md-6 col-lg-4 proj-item" data-stack="<%= (p.stack || []).join('|') %>">
+                    <div class="proj-card<%= p.cor ? ' proj-cor' : '' %>"<% if (p.cor) { %> style="--proj-cor: <%= p.cor %>"<% } %>>
+                        <% if (p.imagem) { %>
+                            <img class="proj-img" src="<%= p.imagem %>" alt="<%= p.nome %>" loading="lazy">
+                        <% } else if (p.logo) { %>
+                            <div class="proj-capa logo-cheia">
+                                <img class="proj-capa-logo" src="<%= p.logo %>" alt="Logo de <%= p.nome %>" loading="lazy">
+                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
+                            </div>
+                        <% } else { %>
+                            <div class="proj-capa">
+                                <i class="bi <%= p.icone || 'bi-code-slash' %> proj-capa-icone"></i>
+                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
+                            </div>
+                        <% } %>
+                        <div class="proj-body">
+                            <%# numeração visível apenas no painel admin, para localizar o card %>
+                            <div class="proj-nome"><%= p.nome %></div>
+                            <div class="proj-desc mb-3"><%= p.descricao %></div>
+                            <% if (p.resultado) { %><div class="proj-result"><i class="bi bi-graph-up-arrow me-1"></i><%= p.resultado %></div><% } %>
+                            <div class="mb-2"><% (p.stack || []).forEach(s => { %><span class="proj-badge"><%= s %></span><% }) %></div>
+                            <div class="proj-rodape secao-botoes-ignorar">
+                                <% if (p.demo) { %>
+                                    <a class="proj-abrir" href="<%= p.demo %>" target="_blank" rel="noopener noreferrer">
+                                        Abrir projeto <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                    <span class="proj-host"><%= String(p.demo).replace(/^https?:\/\//, '').replace(/\/$/, '') %></span>
+                                <% } else if (p.repo) { %>
+                                    <a class="proj-abrir" href="<%= p.repo %>" target="_blank" rel="noopener noreferrer">
+                                        Ver código <i class="bi bi-github"></i>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+<div class="card content-card d-lg-none" id="formacao-mobile">
+        <div class="section-title"><i class="bi bi-mortarboard-fill me-2"></i> Formação</div>
+        <div class="timeline">
+            <% formacao.forEach((item, index) => { %>
+                <div class="timeline-item">
+                    <div class="time-date"><%= item.periodo %></div>
+                    <div class="time-title"><%= item.curso %></div>
+                    <div class="time-institution"><%= item.instituicao %></div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+<div class="card content-card d-lg-none" id="extracurricular-mobile">
+        <div class="section-title"><i class="bi bi-globe2 me-2"></i> Extra Curricular</div>
+        <div class="timeline">
+            <% extracurricular.forEach((item, index) => { %>
+                <div class="timeline-item">
+                    <div class="time-date"><%= item.periodo %></div>
+                    <div class="time-title"><%= item.curso %></div>
+                    <div class="time-institution"><%= item.instituicao %></div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+    <% } %>
+
+    <div class="card content-card">
+        <div class="section-title"><i class="bi bi-calendar3 me-2"></i> Infográfico de Carreira Profissional</div>
+        <div class="w-100" id="container-timeline" style="position: relative;">
+            <canvas id="chartTimeline"></canvas>
+        </div>
+    </div>
+
+    <div class="row" id="bloco-duas-colunas">
+        <div class="col-lg-4">
+            <div class="card content-card">
+                <div class="section-title"><i class="bi bi-person-badge-fill me-2"></i> Foco de Atuação</div>
+                <div style="max-width: 220px; margin: 0 auto;"><canvas id="chartAtuacao"></canvas></div>
+            </div>
+
+            <div class="card content-card">
+                <div class="section-title"><i class="bi bi-shield-check me-2"></i> Perfil Comportamental</div>
+                <div class="radar-box"><canvas id="chartRadar"></canvas></div>
+            </div>
+
+            <div class="card content-card">
+                <div class="section-title"><i class="bi bi-cpu-fill me-2"></i> Proficiência Técnica</div>
+                <% proficiencia.forEach(item => { %>
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between mb-1"><span><%= item.nome %></span> <span><%= item.valor %>%</span></label>
+                        <div class="progress-custom"><div class="progress-bar-custom h-100" style="width: <%= item.valor %>%"></div></div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <div class="card content-card d-none d-lg-block">
+                <div class="section-title"><i class="bi bi-mortarboard-fill me-2"></i> Formação</div>
+                <div class="timeline">
+                    <% formacao.forEach((item, index) => { %>
+                        <div class="timeline-item">
+                            <div class="time-date"><%= item.periodo %></div>
+                            <div class="time-title"><%= item.curso %></div>
+                            <div class="time-institution"><%= item.instituicao %></div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="card content-card d-none d-lg-block">
+                <div class="section-title"><i class="bi bi-globe2 me-2"></i> Extra Curricular</div>
+                <div class="timeline">
+                    <% extracurricular.forEach((item, index) => { %>
+                        <div class="timeline-item">
+                            <div class="time-date"><%= item.periodo %></div>
+                            <div class="time-title"><%= item.curso %></div>
+                            <div class="time-institution"><%= item.instituicao %></div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card content-card d-none d-lg-block" id="experiencia">
+                <div class="section-title"><i class="bi bi-briefcase-fill me-2"></i> Experiência Profissional</div>
+                <div class="timeline">
+                    <% experiencias.forEach((exp, index) => { %>
+                        <div class="timeline-item">
+                            <div class="time-date"><%= exp.periodo %></div>
+                            <div class="time-title"><%= exp.cargo %></div>
+                            <div class="time-institution"><%= exp.empresa %></div>
+                            <div class="time-desc">
+                                <ul><% exp.atividades.forEach(ativ => { %> <li><%= ativ %></li> <% }) %></ul>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+
+            <div class="card content-card whatsapp-card" id="contato">
+                <div class="section-title"><i class="bi bi-whatsapp me-2"></i> Entre em Contato</div>
+                <p class="time-desc mb-4">Envie uma proposta para meu WhatsApp preenchendo os dados abaixo:</p>
+                <form id="formContato" onsubmit="enviarParaWhatsApp(event)">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><input type="text" class="form-control" id="nomeForm" placeholder="Seu nome" required></div>
+                        <div class="col-md-6 mb-3"><input type="tel" class="form-control" id="telefoneForm" placeholder="Seu telefone" required></div>
+                    </div>
+                    <textarea class="form-control mb-4" id="perguntaForm" rows="4" placeholder="Sua mensagem..." required></textarea>
+                    <div class="d-grid secao-botoes-ignorar"><button type="submit" class="btn btn-whatsapp-block btn-lg">Enviar para o WhatsApp</button></div>
+                </form>
+            </div>
+        </div> 
+    </div>
+
+    <footer class="footer-custom secao-botoes-ignorar">
+        Esse projeto foi criado e desenvolvido por <span>Sergio Gil</span> utilizando a tecnologia <span>Node.js</span> e <span>Microsoft</span> | 2027
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- 11. GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+    const jsAtuacao = <%- JSON.stringify(atuacao) %>;
+    const jsComportamental = <%- JSON.stringify(comportamental) %>;
+    const jsExperiencias = <%- JSON.stringify(experiencias) %>;
+
+    function mapearPeriodoParaAnos(textoBruto) {
+        if (!textoBruto) return [new Date().getFullYear(), new Date().getFullYear() + 1];
+        const txt = String(textoBruto).toLowerCase();
+        const mesesMap = { 
+            'jan':0, 'fev':1, 'mar':2, 'abr':3, 'mai':4, 'jun':5, 'jul':6, 'ago':7, 'set':8, 'out':9, 'nov':10, 'dez':11,
+            'janeiro':0, 'fevereiro':1, 'março':2, 'abril':3, 'maio':4, 'junho':5, 'julho':6, 'agosto':7, 'setembro':8, 'outubro':9, 'novembro':10, 'dezembro':11 
+        };
+        const matchAnos = txt.match(/\d{4}/g);
+        const anos = matchAnos ? matchAnos.map(Number) : [];
+        const temPresente = txt.includes('present') || txt.includes('atual') || txt.includes('hoje') || txt.includes('momento');
+        const anoAtual = new Date().getFullYear();
+        const mesAtual = new Date().getMonth();
+        if (anos.length === 0) return [anoAtual - 1, anoAtual];
+        let inicioAno = anos[0];
+        let fimAno = anos.length >= 2 ? anos[1] : (temPresente ? anoAtual : inicioAno);
+        let mesInicio = 0; let mesFim = temPresente ? mesAtual : 11; 
+        const partes = txt.split(/[-a/]|até/);
+        const txtInicio = partes[0] ? partes[0] : txt;
+        const txtFim = partes.length > 1 ? partes[1] : txt;
+        for (let m in mesesMap) if (txtInicio.includes(m)) { mesInicio = mesesMap[m]; break; }
+        if (!temPresente) { for (let m in mesesMap) if (txtFim.includes(m)) { mesFim = mesesMap[m]; break; } }
+        let inicioDecimal = inicioAno + (mesInicio / 12);
+        let fimDecimal = fimAno + (mesFim / 12);
+        if (inicioDecimal > fimDecimal) { let temp = inicioDecimal; inicioDecimal = fimDecimal; fimDecimal = temp; }
+        if (fimDecimal - inicioDecimal < 0.16) fimDecimal = inicioDecimal + 0.16;
+        return [inicioDecimal, fimDecimal];
+    }
+
+    let graficoAtuacao, graficoRadar, graficoTimeline;
+
+    function renderizarGraficos(isLightMode) {
+        const colTexto = isLightMode ? '#475569' : '#9ca3af';
+        const colGradeRadar = isLightMode ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+        const palette = ['#38bdf8', '#10b981', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+        const ctxDoughnut = document.getElementById('chartAtuacao').getContext('2d');
+        if (graficoAtuacao) graficoAtuacao.destroy();
+        graficoAtuacao = new Chart(ctxDoughnut, { type: 'doughnut', data: { labels: jsAtuacao.map(item => item.nome), datasets: [{ data: jsAtuacao.map(item => item.valor), backgroundColor: palette.slice(0, jsAtuacao.length), borderWidth: isLightMode ? 0 : 2, borderColor: '#111827' }] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: colTexto, font: { family: 'Inter', size: 11 } } } }, cutout: '75%' } });
+
+        const ctxRadar = document.getElementById('chartRadar').getContext('2d');
+        if (graficoRadar) graficoRadar.destroy();
+        // ---- Radar: escala FIXA 0-100, valores saneados e rótulos que cabem ----
+        const dadosRadar = (Array.isArray(jsComportamental) ? jsComportamental : [])
+            .map(item => ({
+                nome: String((item && item.nome) || '').trim(),
+                valor: Number(item && item.valor)
+            }))
+            .filter(item => item.nome && Number.isFinite(item.valor))
+            .map(item => ({ nome: item.nome, valor: Math.max(0, Math.min(100, item.valor)) }));
+
+        const qtdEixos = dadosRadar.length;
+        const fontSizeRotulo = qtdEixos > 8 ? 9 : (qtdEixos > 6 ? 10 : 11);
+
+        if (!dadosRadar.length) {
+            graficoRadar = null;
+        } else graficoRadar = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: dadosRadar.map(item => item.nome),
+                datasets: [{
+                    label: 'Perfil Sênior',
+                    data: dadosRadar.map(item => item.valor),
+                    backgroundColor: 'rgba(16, 185, 129, 0.22)',
+                    borderColor: '#10b981',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: isLightMode ? '#ffffff' : '#111827',
+                    pointBorderWidth: 2,
+                    pointRadius: qtdEixos > 10 ? 2 : 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1,
+                layout: { padding: { top: 6, bottom: 6, left: 6, right: 6 } },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        beginAtZero: true,
+                        startAngle: -90,
+                        grid: { color: colGradeRadar, circular: false, lineWidth: 1 },
+                        angleLines: { color: colGradeRadar, lineWidth: 1 },
+                        pointLabels: {
+                            color: colTexto,
+                            padding: 8,
+                            font: { family: 'Inter', size: fontSizeRotulo, weight: '600' },
+                            callback: (rotulo) => {
+                                const t = String(rotulo);
+                                return t.length > 14 ? t.slice(0, 13) + '…' : t;
+                            }
+                        },
+                        ticks: { display: false, stepSize: 25 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (c) => ' ' + c.label + ': ' + c.formattedValue + '%'
+                        }
+                    }
+                }
+            }
+        });
+
+        const boxTimeline = document.getElementById('container-timeline');
+        const alturaCalculada = Math.max(300, jsExperiencias.length * 45 + 50); 
+        boxTimeline.style.height = alturaCalculada + 'px';
+
+        const labelsTimeline = jsExperiencias.map(exp => exp.empresa.split('(')[0].trim());
+        const dadosTimeline = jsExperiencias.map(exp => mapearPeriodoParaAnos(exp.periodo));
+        const coresTimeline = jsExperiencias.map((_, idx) => idx === 0 ? '#10b981' : (idx % 2 === 0 ? '#6366f1' : '#38bdf8'));
+        const todosAnos = dadosTimeline.flat().filter(v => !isNaN(v));
+        const minAno = todosAnos.length ? Math.floor(Math.min(...todosAnos)) - 1 : 2010;
+        const maxAno = todosAnos.length ? Math.ceil(Math.max(...todosAnos)) : new Date().getFullYear();
+
+        const ctxTimeline = document.getElementById('chartTimeline').getContext('2d');
+        if (graficoTimeline) graficoTimeline.destroy();
+        graficoTimeline = new Chart(ctxTimeline, { type: 'bar', data: { labels: labelsTimeline, datasets: [{ data: dadosTimeline, backgroundColor: coresTimeline, borderRadius: 6, borderSkipped: false }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: minAno, max: maxAno, grid: { color: colGradeRadar }, ticks: { color: colTexto, stepSize: 2, callback: v => Math.floor(v) } }, y: { grid: { display: false }, ticks: { color: colTexto, font: { family: 'Inter', size: 11, weight: '500' } } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(context) { return jsExperiencias[context.dataIndex].periodo; } } } } } });
+    }
+
+
+
+    /* ══════════════════════════════════════════════════════════
+       PRÉVIA — efeitos com JavaScript
+       11. GSAP (timeline da carreira se desenhando ao rolar)
+       10. Preloader: aurora líquida em canvas 2D
+       ══════════════════════════════════════════════════════════ */
+    (function () {
+        const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const ehTouch = window.matchMedia('(pointer: coarse)').matches;
+
+
+        /* ---------- 10. Preloader: aurora líquida (canvas 2D) ---------- */
+        if (!semMovimento) {
+            const canvas = document.getElementById('pl-aurora');
+            const pre = document.getElementById('preloader');
+            if (canvas && pre) {
+                const ctx = canvas.getContext('2d');
+                let L, A, raf, ativo = true;
+
+                // quatro blobs de cor, cada um com órbita própria e lenta
+                const cores = [
+                    { h: 160, a: 0.20, r: 0.34, vx: 0.00012, vy: 0.00009, fase: 0 },
+                    { h: 185, a: 0.14, r: 0.30, vx: -0.00010, vy: 0.00013, fase: 2.1 },
+                    { h: 145, a: 0.12, r: 0.38, vx: 0.00008, vy: -0.00011, fase: 4.3 },
+                    { h: 205, a: 0.09, r: 0.26, vx: -0.00014, vy: -0.00007, fase: 1.2 }
+                ];
+
+                function dimensionar() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    L = pre.clientWidth || window.innerWidth;
+                    A = pre.clientHeight || window.innerHeight;
+                    canvas.width = Math.round(L * dpr);
+                    canvas.height = Math.round(A * dpr);
+                    canvas.style.width = L + 'px';
+                    canvas.style.height = A + 'px';
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                function quadro(t) {
+                    if (!ativo) return;
+                    ctx.clearRect(0, 0, L, A);
+                    // fundo escuro base
+                    ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#0b1120';
+                    ctx.fillRect(0, 0, L, A);
+
+                    ctx.globalCompositeOperation = 'source-over';   /* sem soma aditiva: não estoura */
+                    for (const b of cores) {
+                        const ang = t * b.vx * 1000 + b.fase;
+                        const cx = L * 0.5 + Math.cos(ang) * L * 0.22 + Math.sin(ang * 0.7) * L * 0.08;
+                        const cy = A * 0.5 + Math.sin(ang * 1.1) * A * 0.20 + Math.cos(ang * 0.5) * A * 0.06;
+                        const raio = Math.min(L, A) * b.r * (0.94 + 0.06 * Math.sin(ang * 1.7));
+
+                        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, raio);
+                        g.addColorStop(0,    'hsla(' + b.h + ', 70%, 55%, ' + b.a + ')');
+                        g.addColorStop(0.30, 'hsla(' + b.h + ', 65%, 48%, ' + (b.a * 0.45) + ')');
+                        g.addColorStop(0.62, 'hsla(' + b.h + ', 60%, 42%, ' + (b.a * 0.14) + ')');
+                        g.addColorStop(1,    'hsla(' + b.h + ', 55%, 38%, 0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    raf = requestAnimationFrame(quadro);
+                }
+
+                dimensionar();
+                raf = requestAnimationFrame(quadro);
+                window.addEventListener('resize', dimensionar, { passive: true });
+
+                // desliga quando o preloader sai
+                const vigiaAurora = setInterval(() => {
+                    const d = getComputedStyle(pre).display;
+                    if (d === 'none' || !pre.offsetParent) {
+                        ativo = false; cancelAnimationFrame(raf); clearInterval(vigiaAurora);
+                        window.removeEventListener('resize', dimensionar);
+                    }
+                }, 700);
+            }
+        }
+
+        /* ---------- 11. GSAP: linha da timeline se desenha ---------- */
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !semMovimento) {
+            gsap.registerPlugin(ScrollTrigger);
+            // UM único ScrollTrigger em lote: leve, não trava a rolagem
+            ScrollTrigger.batch('.timeline-item', {
+                start: 'top 92%',
+                once: true,
+                onEnter: (lote) => gsap.fromTo(lote,
+                    { x: -18, opacity: 0 },
+                    { x: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power2.out', overwrite: true })
+            });
+            // .proj-card NÃO é animado aqui: o CSS scroll-driven cuida dele
+            // (dois donos no mesmo elemento = texto sumindo e rolagem travada)
+        }
+
+    })();
+
+    function alternarTema() {
+        const body = document.body;
+        body.classList.toggle('light-mode');
+        const claro = body.classList.contains('light-mode');
+        document.getElementById('theme-icon').className = claro ? "bi bi-moon-fill" : "bi bi-sun-fill";
+        document.getElementById('theme-text').innerText = claro ? "Modo Escuro" : "Modo Claro";
+        renderizarGraficos(claro);
+    }
+
+    function enviarParaWhatsApp(event) {
+        event.preventDefault();
+        const msg = `Olá ${<%- JSON.stringify(nome) %>}! Meu nome é ${document.getElementById('nomeForm').value}. Mensagem: ${document.getElementById('perguntaForm').value}`;
+        window.open('https://wa.me/<%= telefoneLink.replace(/\D/g, '') %>?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function baixarCurriculoPDF() {
+        const btsIgnorar = document.querySelectorAll('.secao-botoes-ignorar');
+        btsIgnorar.forEach(el => el.style.setProperty('display', 'none', 'important'));
+        html2pdf().set({ margin: 0.2, filename: 'curriculo.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } }).from(document.getElementById('area-curriculo')).save().then(() => { btsIgnorar.forEach(el => el.style.display = ''); });
+    }
+
+    document.querySelectorAll('.proj-chip').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.proj-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.proj-item').forEach(el => {
+            el.style.display = (f === 'todos' || el.dataset.stack.split('|').includes(f)) ? '' : 'none';
+        });
+    }));
+
+    // Aura que segue o mouse nos cards de projeto
+    document.querySelectorAll('.proj-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        });
+    });
+
+    window.onload = () => renderizarGraficos(false);
+
+    /* ===== Preload v2: progresso real por etapas ===== */
+    (function () {
+        const preloader = document.getElementById('preloader');
+        if (!preloader) return;
+
+        const arco   = document.getElementById('pl-arco');
+        const barra  = document.getElementById('pl-barra');
+        const pctEl  = document.getElementById('pl-pct');
+        const textoEl= document.getElementById('pl-texto');
+        const VOLTA  = 377; // 2 * PI * 60
+
+        const etapas = [
+            { p: 22, t: 'Carregando estrutura<b>.</b>' },
+            { p: 48, t: 'Organizando experiências<b>.</b>' },
+            { p: 72, t: 'Preparando projetos<b>.</b>' },
+            { p: 92, t: 'Quase lá<b>.</b>' },
+            { p: 100, t: 'Pronto' }
+        ];
+
+        let atual = 0, i = 0, saiu = false;
+
+        function pintar(v) {
+            atual = Math.min(100, Math.max(atual, v));
+            const off = VOLTA - (VOLTA * atual / 100);
+            if (arco)  arco.style.strokeDashoffset = off;
+            if (barra) barra.style.width = atual + '%';
+            if (pctEl) pctEl.textContent = Math.round(atual) + '%';
+        }
+
+        function proximaEtapa() {
+            if (i >= etapas.length) return;
+            const e = etapas[i++];
+            if (textoEl) textoEl.innerHTML = e.t;
+            pintar(e.p);
+            if (i < etapas.length) setTimeout(proximaEtapa, 230 + Math.random() * 190);
+        }
+
+        // rede realmente pronta (imagens/CSS) — avança sem travar
+        window.addEventListener('load', () => pintar(88));
+
+        proximaEtapa();
+
+        function sair() {
+            if (saiu) return;
+            saiu = true;
+            pintar(100);
+            if (textoEl) textoEl.innerHTML = 'Pronto';
+            setTimeout(() => {
+                preloader.classList.add('saindo');
+                setTimeout(() => {
+                    preloader.classList.add('fade-out');
+                    // revela o conteúdo em cascata
+                    const alvos = document.querySelectorAll('.header-card, .content-card');
+                    alvos.forEach((el, k) => {
+                        el.style.animationDelay = (k * 45) + 'ms';
+                        el.classList.add('revelar-pronto');
+                    });
+                    /* AOS removido nesta prévia: conflitava com as animações CSS/GSAP */
+                    setTimeout(() => { preloader.style.display = 'none'; }, 650);
+                }, 420);
+            }, 260);
+        }
+
+        // sai quando as etapas terminam OU no máximo em 2,6s (nunca prende o usuário)
+        const vigia = setInterval(() => { if (atual >= 100) { clearInterval(vigia); sair(); } }, 60);
+        setTimeout(() => { clearInterval(vigia); sair(); }, 2600);
+    })();
+</script>
+</body>
+</html>

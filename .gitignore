@@ -1,0 +1,43 @@
+# ── dependências ─────────────────────────────────────────────
+node_modules/
+
+# ── segredos e configuração local ────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── banco de dados (tem dados reais) ─────────────────────────
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# ── backups de trabalho ──────────────────────────────────────
+*.bak
+*.bak-*
+*.bak.*
+*.orig
+
+# ── prévias e rascunhos de layout ────────────────────────────
+previa-layout/
+previa-whatsapp/
+
+# ── uploads enviados pelo painel ─────────────────────────────
+public/uploads/*
+!public/uploads/.gitkeep
+
+# ── sistema operacional e editores ───────────────────────────
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# ── logs e temporários ───────────────────────────────────────
+*.log
+npm-debug.log*
+nohup.out
+tmp/

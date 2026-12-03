@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Painel Administrativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-color: rgba(31, 41, 55, 0.6);
+            --input-bg: #111827;
+            --input-border: #374151;
+            --timeline-dot: #10b981;
+            --card-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+        body {
+            background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .glass-card {
+            backdrop-filter: blur(16px);
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .login-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .login-icon {
+            color: var(--timeline-dot);
+            font-size: 2.4rem;
+            display: block;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .form-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-control {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-main);
+        }
+        .form-control:focus {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border-color: var(--timeline-dot);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        .btn-login {
+            background: var(--timeline-dot);
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-weight: 600;
+            color: #04241a;
+            width: 100%;
+            transition: all 0.25s ease;
+        }
+        .btn-login:hover {
+            background: #0ea472;
+            color: #fff;
+        }
+        .btn-voltar {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+        .btn-voltar:hover { color: var(--timeline-dot); }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <i class="bi bi-shield-lock-fill login-icon"></i>
+        <h1 class="login-title">Painel Administrativo</h1>
+        <p class="login-sub">Acesso restrito</p>
+
+        <% if (typeof erro !== 'undefined' && erro) { %>
+            <div class="alert alert-danger py-2" style="font-size:.85rem; border-radius:12px;">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i><%= erro %>
+            </div>
+        <% } %>
+
+        <form method="POST" action="/login">
+            <div class="mb-3">
+                <label for="usuario" class="form-label">Usuário</label>
+                <input type="text" class="form-control" id="usuario" name="usuario" required autofocus autocomplete="username">
+            </div>
+            <div class="mb-4">
+                <label for="senha" class="form-label">Senha</label>
+                <input type="password" class="form-control" id="senha" name="senha" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-login">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
+            </button>
+        </form>
+
+        <a href="/" class="btn-voltar"><i class="bi bi-arrow-left me-1"></i>Voltar ao currículo</a>
+    </div>
+</body>
+</html>
