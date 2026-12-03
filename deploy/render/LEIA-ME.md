@@ -18,7 +18,10 @@
 
 ---
 
-## O que o Render NÃO faz no plano Free
+## Plano usado: Starter com disco ($7/mês)
+
+Com disco persistente o painel `/admin` funciona de verdade: o que você salvar
+fica salvo, mesmo depois de um deploy ou reinício.
 
 O aviso da própria plataforma:
 
@@ -41,44 +44,10 @@ o Render refaz o deploy e o banco é semeado de novo.
 
 ---
 
-## Como publicar uma alteração de conteúdo (plano Free)
+## Passo a passo — plano Starter com disco (recomendado)
 
-Como não há disco, o banco é recriado a cada boot a partir de **um arquivo do
-repositório**: `deploy/render/dados.json`.
-
-```
-Editar deploy/render/dados.json  →  git commit  →  git push  →  Render refaz o deploy
-```
-
-O `render.yaml` já aponta a variável `DADOS_JSON` para esse arquivo. Sem ela, o
-Render usaria o `dados.json` da raiz — que tem seus contatos reais e está num
-repositório público.
-
-### Por que existe um segundo dados.json
-
-| Arquivo | Onde é usado | Contatos |
-|---|---|---|
-| `dados.json` (raiz) | iMac, v2, produção local | **reais** |
-| `deploy/render/dados.json` | só o Render | **placeholders** |
-
-O da raiz continua sendo o seu. O do Render é uma cópia com
-`seu-email@exemplo.com` e `(11) 99999-9999` no lugar dos seus dados.
-
-### Para publicar seu conteúdo de verdade no Render
-
-Troque os três campos no `deploy/render/dados.json`:
-
-```json
-"email": "seu-email@exemplo.com",
-"telefoneLink": "5511999999999",
-"telefoneExibicao": "(11) 99999-9999"
-```
-
-E faça commit. O repositório é público — os valores ficarão visíveis no GitHub.
-
----
-
-## Passo a passo — plano Free
+O `render.yaml` já está configurado assim: **plan: starter** + disco de 1 GB
+montado em `/var/data`. Com isso o painel `/admin` funciona de verdade.
 
 ### 1. Criar o serviço pelo Blueprint
 
@@ -88,12 +57,12 @@ E faça commit. O repositório é público — os valores ficarão visíveis no 
 4. Clique em **Apply**
 
 > Se o Render não achar o `render.yaml` (por estar numa subpasta), use
-> **New → Web Service** e preencha à mão com os valores da tabela abaixo.
+> **New → Web Service** e preencha à mão com os valores da tabela abaixo —
+> e crie o disco em **Settings → Disks**.
 
 ### 2. Preencher os dois segredos
 
-Em **Environment**, as duas variáveis marcadas com `sync: false` aparecem
-vazias — você preenche no painel e elas **não vão para o Git**:
+Em **Environment**, as variáveis com `sync: false` aparecem vazias:
 
 ```
 ADMIN_PASS     = a senha que você quiser para o painel
@@ -116,60 +85,68 @@ Clique em **Deploy**. O build roda `npm install` e o start roda `npm run start`.
 https://curriculo-2027.onrender.com/health
 ```
 
-Deve responder algo como:
+Deve responder:
 
 ```json
-{ "status": "ok", "banco": "sqlite", "persistente": false }
+{ "status": "ok", "banco": "sqlite", "persistente": true }
 ```
 
-`persistente: false` é o esperado no plano Free — é o aviso de que o banco
-não sobrevive.
+`persistente: true` confirma que o banco está no disco.
+
+### 5. Conferir que persiste
+
+1. Entre em `/admin` e altere algo (ex.: mude o cargo)
+2. Salve
+3. Faça um **Manual Deploy → Deploy latest commit** no Render
+4. Volte ao site: **a alteração deve continuar lá**
+
+Se sumir, o disco não está montado — veja em **Settings → Disks**.
 
 ---
 
-## Passo a passo — plano Starter (painel funcionando de verdade)
+## Como o disco é usado
 
-### 1. Trocar o plano
+| Caminho no Render | O que guarda |
+|---|---|
+| `/var/data/curriculo.db` | banco SQLite (todo o conteúdo) |
+| `/var/data/uploads/` | foto de perfil enviada pelo painel |
 
-No `render.yaml`, mude:
+Esses dois caminhos vêm das variáveis `DATA_DIR` e `UPLOADS_DIR` no
+`render.yaml`. O `app.js` serve `/uploads` a partir do disco quando
+`UPLOADS_DIR` está definido.
+
+**Na primeira execução** o disco está vazio, então o banco é criado a partir de
+`deploy/render/dados.json`. Depois disso, o painel manda — esse arquivo só é
+lido de novo se o banco for apagado.
+
+---
+
+## Se um dia voltar ao plano Free
+
+O Free **não tem disco**. Para voltar:
+
+1. No `render.yaml`: `plan: starter` → `plan: free`
+2. Remova o bloco `disk:` inteiro
+3. Remova `DATA_DIR` e `UPLOADS_DIR`
+4. Acrescente de volta:
 
 ```yaml
-plan: free          →  plan: starter
+- key: RENDER_READONLY
+  value: "true"
 ```
 
-### 2. Ligar o disco persistente
+Aí o ciclo vira: editar `deploy/render/dados.json` → commit → push → deploy.
+O painel `/admin` abre, mas o que você salvar por ele pode sumir.
 
-Descomente o bloco no fim do arquivo:
+---
 
-```yaml
-disk:
-  name: curriculo-dados
-  mountPath: /var/data
-  sizeGB: 1
-```
+## Publicando uma alteração de conteúdo no plano Starter
 
-### 3. Apontar o banco e os uploads para o disco
+**Pelo painel:** entre em `/admin`, edite, salve. Fica salvo no disco.
 
-Descomente também, em `envVars`:
-
-```yaml
-- key: DATA_DIR
-  value: /var/data
-```
-
-E remova a variável `RENDER_READONLY` (o modo leitura deixa de fazer sentido).
-
-> **Atenção aos uploads:** a foto de perfil vai para `public/uploads/`, que
-> fica no sistema de arquivos efêmero. Num plano com disco, ela também
-> precisaria ser gravada em `/var/data`. Isso exigiria um ajuste no `app.js`
-> (variável de ambiente para o diretório de uploads). Me avise que eu preparo.
-
-### 4. Deploy e conferência
-
-```
-https://curriculo-2027.onrender.com/health
-→ { "status": "ok", "banco": "sqlite", "persistente": true }
-```
+**Pelo arquivo (opcional):** edite `deploy/render/dados.json` e faça commit.
+Atenção: isso **só tem efeito se o banco for recriado** — com disco em uso, o
+arquivo é ignorado depois da primeira execução.
 
 ---
 
@@ -185,6 +162,8 @@ https://curriculo-2027.onrender.com/health
 | Build Command | `npm install` |
 | Start Command | `npm run start` |
 | Health Check Path | `/health` |
+| Plan | Starter (0.5 CPU / 512 MB) |
+| Disk | 1 GB em `/var/data` |
 | Region | Oregon (US West) |
 | Node Version | 22.23.5 |
 
@@ -198,8 +177,10 @@ https://curriculo-2027.onrender.com/health
 | `ADMIN_USER` | `admin` | — (padrão `admin`) |
 | `ADMIN_PASS` | *(você define no painel)* | ✅ **sem ela o login fica fechado (503)** |
 | `SESSION_SECRET` | *(64 hex, você define)* | ✅ recomendada |
-| `RENDER_READONLY` | `true` (Free) | — só informativa |
-| `DADOS_JSON` | `./deploy/render/dados.json` | ✅ no Free |
+| `DATA_DIR` | `/var/data` | ✅ com disco |
+| `UPLOADS_DIR` | `/var/data/uploads` | ✅ com disco |
+| `DADOS_JSON` | `./deploy/render/dados.json` | ✅ só na 1ª execução |
+| `RENDER_READONLY` | `true` | só no plano Free |
 | `DATA_DIR` | `/var/data` | só no plano com disco |
 
 ---

@@ -39,8 +39,16 @@ app.use(
 );
 
 /* ---------- upload de imagem ---------- */
-const DIR_UPLOADS = path.join(__dirname, "public", "uploads");
+// No Render com disco persistente, UPLOADS_DIR aponta para o disco montado.
+// Sem a variável, continua sendo public/uploads (iMac, v2, produção).
+const DIR_UPLOADS = process.env.UPLOADS_DIR || path.join(__dirname, "public", "uploads");
 if (!fs.existsSync(DIR_UPLOADS)) fs.mkdirSync(DIR_UPLOADS, { recursive: true });
+
+// Se os uploads moram fora de public/ (Render com disco), serve /uploads deles.
+const UPLOADS_EXTERNO = path.resolve(DIR_UPLOADS) !== path.resolve(__dirname, "public", "uploads");
+if (UPLOADS_EXTERNO) {
+  app.use("/uploads", express.static(DIR_UPLOADS));
+}
 
 const TIPOS_OK = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"]);
 

@@ -9,21 +9,20 @@
 #    4. Depois, em Environment, preencha ADMIN_PASS e SESSION_SECRET
 #       (os dois marcados com sync: false não ficam no Git)
 #
-#  CENÁRIO: plano FREE (sem disco persistente)
-#    → O banco SQLite e os uploads NÃO sobrevivem a deploy nem a spin-down.
-#    → O site fica público e funcional em modo LEITURA.
-#    → O painel /admin funciona, mas o que você salvar por ele pode sumir.
-#    → Para editar o conteúdo de forma permanente: edite dados.json e faça commit.
+#  CENÁRIO: plano STARTER ($7/mês) com DISCO PERSISTENTE
+#    → O banco SQLite e os uploads sobrevivem a deploys e a reinícios.
+#    → O painel /admin funciona de verdade: o que você salvar fica salvo.
+#    → A instância não dorme por inatividade.
 #
-#  Para o painel funcionar de verdade, troque plan: free por plan: starter e
-#  descomente o bloco "disk:" mais abaixo. Veja deploy/render/LEIA-ME.md
+#  Para voltar ao plano Free (site só de leitura), veja a seção
+#  "Plano Free" em deploy/render/LEIA-ME.md
 # ─────────────────────────────────────────────────────────────────────────────
 
 services:
   - type: web
     name: curriculo-2027
     runtime: node
-    plan: free
+    plan: starter
     region: oregon
     branch: main
     rootDir: .
@@ -37,10 +36,6 @@ services:
       - key: NODE_VERSION
         value: 22.23.5
 
-      # ── Modo de operação: "leitura" avisa o admin que não há disco ──
-      - key: RENDER_READONLY
-        value: "true"
-
       # ── Usuário do painel ──
       - key: ADMIN_USER
         value: admin
@@ -51,20 +46,20 @@ services:
       - key: SESSION_SECRET
         sync: false
 
-      # ── Fonte do conteúdo no plano Free ──
-      # Como não há disco, o banco é semeado a cada boot a partir deste
-      # arquivo. Para publicar uma alteração: edite-o e faça commit.
+      # ── Disco persistente: banco e uploads moram aqui ──
+      - key: DATA_DIR
+        value: /var/data
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+
+      # ── Semeadura inicial ──
+      # O disco começa vazio; o banco é criado a partir deste arquivo na
+      # primeira execução. Depois disso, o painel /admin manda.
       - key: DADOS_JSON
         value: ./deploy/render/dados.json
 
-      # ── Banco: usa o caminho padrão do projeto (data/curriculo.db) ──
-      # Em plano pago com disco, aponte para o disco montado e remova DADOS_JSON:
-      # - key: DATA_DIR
-      #   value: /var/data
-
-    # ── DISCO PERSISTENTE — só existe no plano pago ──
-    # Descomente as linhas abaixo junto com a troca de plan: free → starter.
-    # disk:
-    #   name: curriculo-dados
-    #   mountPath: /var/data
-    #   sizeGB: 1
+    # ── DISCO PERSISTENTE ──
+    disk:
+      name: curriculo-dados
+      mountPath: /var/data
+      sizeGB: 1
