@@ -195,6 +195,53 @@ arquivo é ignorado depois da primeira execução.
 
 ---
 
+## Onde fica o SESSION_SECRET
+
+Ele **não existe pronto em lugar nenhum** — você gera. São 64 caracteres
+aleatórios que assinam o cookie de login. Qualquer valor serve; o importante é
+ser longo e secreto.
+
+**Gerar com o script:**
+
+```bash
+npm run render:preparar
+```
+
+Ele imprime o valor pronto para colar. Ou direto:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+**Onde colar:** painel do Render → seu serviço → aba **Environment** →
+**Add Environment Variable** → Key `SESSION_SECRET`, Value o valor gerado →
+**Save Changes** (o serviço reinicia sozinho).
+
+> Se trocar o valor depois, todos os logins abertos caem — é só entrar de novo.
+
+---
+
+## Imagens e logos
+
+As logos dos projetos ficam em `public/img/projetos/` e **vão no repositório**
+(estão versionadas no Git). O que precisa acontecer para elas aparecerem é a
+referência no conteúdo:
+
+| Campo no `dados.json` | Valor |
+|---|---|
+| `projetos[].logo` | `/img/projetos/sueca.svg`, etc. |
+| `projetos[].cor` | cor de destaque do card |
+| `fotoUrl` | `/uploads/perfil.png` ou `""` |
+
+Se `logo` estiver vazio, o card mostra só um ícone genérico — foi o que
+aconteceu no primeiro deploy.
+
+**A foto de perfil é diferente:** ela fica em `public/uploads/`, que está no
+`.gitignore` e **não vai para o Git**. Com disco persistente, envie pelo painel
+`/admin` e ela fica salva em `/var/data/uploads/`.
+
+---
+
 ## Variáveis de ambiente
 
 | Nome | Valor | Obrigatória |
