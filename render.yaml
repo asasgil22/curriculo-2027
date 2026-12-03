@@ -1,22 +1,23 @@
 # ─────────────────────────────────────────────────────────────────────────────
-#  render.yaml — Infrastructure as Code para o Render
+#  render-free.yaml — Blueprint para o PLANO GRATUITO do Render
 #  Currículo 2027 (Sergio Gil)
 #
-#  ESTE ARQUIVO FICA NA RAIZ DO REPOSITÓRIO DE PROPÓSITO.
-#  O Render só procura por "render.yaml" na raiz (ou em ./render.yaml).
-#  A versão de referência continua em deploy/render/render.yaml.
+#  Diferenças em relação ao render.yaml (Starter):
+#    · plan: free            → sem disco persistente
+#    · sem bloco disk:
+#    · sem DATA_DIR/UPLOADS_DIR (não há onde apontar)
+#    · RENDER_READONLY=true  → o /admin avisa que as alterações podem sumir
 #
-#  COMO USAR:
-#    1. Painel do Render: New → Blueprint
-#    2. Selecione asasgil22/curriculo-2027
-#    3. O Render lê este arquivo e cria o serviço inteiro sozinho
-#    4. Em Environment, preencha só ADMIN_PASS e SESSION_SECRET
-#       (marcados com sync: false — não ficam no Git)
+#  O que funciona no Free:
+#    ✔ site público completo (conteúdo semeado do dados.json a cada boot)
+#    ✔ logos e imagens (estão em public/, versionadas no Git)
+#    ✔ /health
+#    ✘ o que você salvar no /admin some no próximo deploy ou spin-down
+#    ✘ uploads (foto de perfil) somem
+#    ✘ a instância dorme após 15 min sem acesso (~50 s para acordar)
 #
-#  PLANO: Starter (~$7/mês) com disco persistente de 1 GB
-#    → banco SQLite e uploads sobrevivem a deploy e reinício
-#    → painel /admin funciona de verdade
-#    → a instância não dorme por inatividade
+#  Para publicar conteúdo de forma permanente no Free: edite
+#  deploy/render/dados.json e faça commit. O app reaplica se o hash mudou.
 #
 #  Guia completo: deploy/render/LEIA-ME.md
 # ─────────────────────────────────────────────────────────────────────────────
@@ -25,7 +26,7 @@ services:
   - type: web
     name: curriculo-2027
     runtime: node
-    plan: starter
+    plan: free
     region: oregon
     branch: main
     rootDir: .
@@ -50,20 +51,13 @@ services:
       - key: SESSION_SECRET
         sync: false
 
-      # ── Disco persistente: banco e uploads moram aqui ──
-      - key: DATA_DIR
-        value: /var/data
-      - key: UPLOADS_DIR
-        value: /var/data/uploads
+      # ── Sem disco: o /admin avisa que as alterações podem não sobreviver ──
+      - key: RENDER_READONLY
+        value: "true"
 
       # ── Semeadura ──
-      # O disco começa vazio: o banco é criado a partir deste arquivo.
-      # Se o arquivo mudar depois, o conteúdo é reaplicado (hash em _semente).
+      # Sem disco, o banco nasce do zero a cada boot — este arquivo é a fonte
+      # do conteúdo. Se ele mudar, o conteúdo é reaplicado (hash em _semente).
       - key: DADOS_JSON
         value: ./deploy/render/dados.json
 
-    # ── DISCO PERSISTENTE ──
-    disk:
-      name: curriculo-dados
-      mountPath: /var/data
-      sizeGB: 1

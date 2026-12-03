@@ -152,17 +152,27 @@ if (!fs.existsSync(caminhoYml)) {
 const yml = fs.existsSync(caminhoYml)
   ? fs.readFileSync(caminhoYml, "utf8")
   : "";
+const ehFree = /^\s*plan:\s*free\s*$/m.test(yml);
+if (ehFree) aviso("plano FREE detectado: sem disco, o /admin não persiste");
+else ok("plano com disco persistente detectado");
 const exigencias = [
-  ["plan: starter", "plano com disco persistente"],
   ["runtime: node", "runtime Node"],
   ["buildCommand: npm install", "build"],
   ["startCommand: npm run start", "start"],
   ["healthCheckPath: /health", "health check"],
-  ["mountPath: /var/data", "disco persistente"],
-  ["key: DATA_DIR", "banco no disco"],
-  ["key: UPLOADS_DIR", "uploads no disco"],
   ["sync: false", "segredos fora do Git"],
 ];
+
+if (ehFree) {
+  exigencias.push(["RENDER_READONLY", "aviso de modo leitura no /admin"]);
+} else {
+  exigencias.push(
+    ["plan: starter", "plano com disco persistente"],
+    ["mountPath: /var/data", "disco persistente"],
+    ["key: DATA_DIR", "banco no disco"],
+    ["key: UPLOADS_DIR", "uploads no disco"]
+  );
+}
 
 for (const [trecho, desc] of exigencias) {
   if (yml.includes(trecho)) {

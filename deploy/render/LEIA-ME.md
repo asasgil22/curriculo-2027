@@ -11,6 +11,8 @@
 
 | Arquivo | Para que serve |
 |---|---|
+| `render.yaml` (raiz) | **o que o Render lê** — hoje é a variante Free |
+| `render-starter.yaml` (raiz) | variante com disco (Starter), pronta para trocar |
 | `render.yaml` | Cópia de referência (o Render lê a da **raiz** do repositório) |
 | `LEIA-ME.md` | Este guia |
 | `app.js.original` | Cópia do `app.js` antes do ajuste do Render (referência/rollback) |
@@ -18,7 +20,12 @@
 
 ---
 
-## Plano usado: Starter com disco ($7/mês)
+## Plano usado hoje: **Free**
+
+O `render.yaml` da raiz está configurado para o plano gratuito. A variante paga
+está em `render-starter.yaml`, para trocar quando quiser.
+
+## Plano Starter com disco ($7/mês) — quando você quiser migrar
 
 Com disco persistente o painel `/admin` funciona de verdade: o que você salvar
 fica salvo, mesmo depois de um deploy ou reinício.
