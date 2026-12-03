@@ -11,7 +11,7 @@
 
 | Arquivo | Para que serve |
 |---|---|
-| `render.yaml` | Infraestrutura como código: o Render lê e cria o serviço sozinho |
+| `render.yaml` | Cópia de referência (o Render lê a da **raiz** do repositório) |
 | `LEIA-ME.md` | Este guia |
 | `app.js.original` | Cópia do `app.js` antes do ajuste do Render (referência/rollback) |
 | `dados.json` | **Conteúdo do site no Render** — é este arquivo que você edita para publicar |
@@ -70,63 +70,67 @@ O `--aplicar` só toca em `.node-version` e `package.json`. Nunca escreve em
 
 ---
 
-## Passo a passo — plano Starter com disco (recomendado)
+## Passo a passo — criar o serviço pelo Blueprint
 
-O `render.yaml` já está configurado assim: **plan: starter** + disco de 1 GB
-montado em `/var/data`. Com isso o painel `/admin` funciona de verdade.
+O `render.yaml` está **na raiz do repositório** (é onde o Render procura) e
+também em `deploy/render/render.yaml`, como referência. Os dois são idênticos.
 
-### 1. Criar o serviço pelo Blueprint
+### 1. Criar pelo Blueprint
 
-1. No painel do Render: **New → Blueprint**
-2. Selecione o repositório `asasgil22/curriculo-2027`
-3. O Render encontra `deploy/render/render.yaml` e mostra o serviço `curriculo-2027`
+1. Painel do Render: **New → Blueprint**
+2. Selecione `asasgil22/curriculo-2027`
+3. O Render encontra `render.yaml` e mostra o serviço `curriculo-2027`
 4. Clique em **Apply**
 
-> Se o Render não achar o `render.yaml` (por estar numa subpasta), use
-> **New → Web Service** e preencha à mão com os valores da tabela abaixo —
-> e crie o disco em **Settings → Disks**.
+Isso já cria: plano Starter, disco de 1 GB em `/var/data`, health check,
+build, start e as variáveis de ambiente.
 
 ### 2. Preencher os dois segredos
 
 Em **Environment**, as variáveis com `sync: false` aparecem vazias:
 
 ```
-ADMIN_PASS     = a senha que você quiser para o painel
-SESSION_SECRET = (gere com o comando abaixo)
+ADMIN_PASS     = a senha que você quiser
+SESSION_SECRET = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Gerar o `SESSION_SECRET` (64 caracteres hex):
+> ⚠️ **Environment Variables, não Secret Files.** Secret Files cria um arquivo
+> em `/etc/secrets/`; o app lê `process.env`, então não enxerga nada de lá.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### 3. Deploy
-
-Clique em **Deploy**. O build roda `npm install` e o start roda `npm run start`.
-
-### 4. Conferir
+### 3. Conferir
 
 ```
 https://curriculo-2027.onrender.com/health
 ```
 
-Deve responder:
-
 ```json
 { "status": "ok", "banco": "sqlite", "persistente": true }
 ```
 
-`persistente: true` confirma que o banco está no disco.
+### 4. Se o serviço já existe (criado à mão)
 
-### 5. Conferir que persiste
+O Blueprint **não altera** um serviço existente — ele cria outro. Duas opções:
 
-1. Entre em `/admin` e altere algo (ex.: mude o cargo)
-2. Salve
-3. Faça um **Manual Deploy → Deploy latest commit** no Render
-4. Volte ao site: **a alteração deve continuar lá**
+**A) Recomeçar pelo Blueprint** (recomendado): apague o serviço antigo
+(Settings → Delete Web Service), depois New → Blueprint.
 
-Se sumir, o disco não está montado — veja em **Settings → Disks**.
+**B) Ajustar o serviço atual à mão**, em **Settings**:
+
+| Campo | Valor |
+|---|---|
+| Instance Type | **Starter** |
+| Disks → Add Disk | name `curriculo-dados`, mount `/var/data`, 1 GB |
+
+E em **Environment**, adicionar:
+
+```
+ADMIN_USER     = admin
+ADMIN_PASS     = <sua senha>        ← em Environment Variables
+SESSION_SECRET = <64 caracteres>
+DATA_DIR       = /var/data
+UPLOADS_DIR    = /var/data/uploads
+DADOS_JSON     = ./deploy/render/dados.json
+```
 
 ---
 

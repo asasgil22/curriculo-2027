@@ -122,7 +122,8 @@ if (pkg.engines?.node) {
 console.log(`\n${NEG}3. Arquivos de deploy${FIM}`);
 
 const arquivos = [
-  ["deploy/render/render.yaml", "Blueprint do Render"],
+  ["render.yaml", "Blueprint (raiz — o Render lê este)"],
+  ["deploy/render/render.yaml", "Blueprint (cópia de referência)"],
   ["deploy/render/dados.json", "conteúdo semeado na 1ª execução"],
   ["deploy/render/LEIA-ME.md", "guia do deploy"],
 ];
@@ -143,7 +144,14 @@ for (const [rel, desc] of arquivos) {
    ───────────────────────────────────────────────────────────── */
 console.log(`\n${NEG}4. render.yaml${FIM}`);
 
-const yml = fs.readFileSync(path.join(RAIZ, "deploy/render/render.yaml"), "utf8");
+const caminhoYml = path.join(RAIZ, "render.yaml");
+if (!fs.existsSync(caminhoYml)) {
+  erro("render.yaml não está na RAIZ do repositório — o Render não vai encontrá-lo");
+  problemas++;
+}
+const yml = fs.existsSync(caminhoYml)
+  ? fs.readFileSync(caminhoYml, "utf8")
+  : "";
 const exigencias = [
   ["plan: starter", "plano com disco persistente"],
   ["runtime: node", "runtime Node"],
@@ -164,8 +172,9 @@ for (const [trecho, desc] of exigencias) {
   }
 }
 
-if (yml.includes("NODE_VERSION")) {
-  aviso("NODE_VERSION como env var é ignorada quando existe .node-version");
+// NODE_VERSION como env var perde para o .node-version; só avisa se for de verdade
+if (/^\s*-\s*key:\s*NODE_VERSION/m.test(yml)) {
+  aviso("NODE_VERSION declarada: é ignorada quando existe .node-version");
 }
 
 /* ─────────────────────────────────────────────────────────────

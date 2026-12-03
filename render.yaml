@@ -1,0 +1,69 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  render.yaml — Infrastructure as Code para o Render
+#  Currículo 2027 (Sergio Gil)
+#
+#  ESTE ARQUIVO FICA NA RAIZ DO REPOSITÓRIO DE PROPÓSITO.
+#  O Render só procura por "render.yaml" na raiz (ou em ./render.yaml).
+#  A versão de referência continua em deploy/render/render.yaml.
+#
+#  COMO USAR:
+#    1. Painel do Render: New → Blueprint
+#    2. Selecione asasgil22/curriculo-2027
+#    3. O Render lê este arquivo e cria o serviço inteiro sozinho
+#    4. Em Environment, preencha só ADMIN_PASS e SESSION_SECRET
+#       (marcados com sync: false — não ficam no Git)
+#
+#  PLANO: Starter (~$7/mês) com disco persistente de 1 GB
+#    → banco SQLite e uploads sobrevivem a deploy e reinício
+#    → painel /admin funciona de verdade
+#    → a instância não dorme por inatividade
+#
+#  Guia completo: deploy/render/LEIA-ME.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: curriculo-2027
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+
+    envVars:
+      # ── Versão do Node ──
+      # A fonte de verdade é o arquivo .node-version na raiz do repositório.
+      # Sem ele o Render pega o LTS mais novo (Node 26) e o better-sqlite3
+      # não compila. Não declare NODE_VERSION aqui: env var perde para o arquivo.
+
+      # ── Usuário do painel ──
+      - key: ADMIN_USER
+        value: admin
+
+      # ── Segredos: preencher no painel, nunca no Git ──
+      - key: ADMIN_PASS
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+      # ── Disco persistente: banco e uploads moram aqui ──
+      - key: DATA_DIR
+        value: /var/data
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+
+      # ── Semeadura ──
+      # O disco começa vazio: o banco é criado a partir deste arquivo.
+      # Se o arquivo mudar depois, o conteúdo é reaplicado (hash em _semente).
+      - key: DADOS_JSON
+        value: ./deploy/render/dados.json
+
+    # ── DISCO PERSISTENTE ──
+    disk:
+      name: curriculo-dados
+      mountPath: /var/data
+      sizeGB: 1
