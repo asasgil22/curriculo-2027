@@ -15,6 +15,7 @@
 | `render-starter.yaml` (raiz) | variante com disco (Starter), pronta para trocar |
 | `render.yaml` | Cópia de referência (o Render lê a da **raiz** do repositório) |
 | `LEIA-ME.md` | Este guia |
+| `DOMINIO-netgil.md` | como apontar `netgil.com.br` para o Render |
 | `app.js.original` | Cópia do `app.js` antes do ajuste do Render (referência/rollback) |
 | `dados.json` | **Conteúdo do site no Render** — é este arquivo que você edita para publicar |
 
