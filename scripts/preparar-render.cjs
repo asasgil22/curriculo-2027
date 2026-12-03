@@ -169,6 +169,48 @@ if (yml.includes("NODE_VERSION")) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   4b. Conteúdo das imagens no dados.json
+   ───────────────────────────────────────────────────────────── */
+console.log(`\n${NEG}4b. Imagens no conteúdo${FIM}`);
+
+try {
+  const dados = JSON.parse(
+    fs.readFileSync(path.join(RAIZ, "deploy/render/dados.json"), "utf8")
+  );
+  const semLogo = (dados.projetos || []).filter((p) => !p.logo);
+
+  if (semLogo.length === 0) {
+    ok(`${dados.projetos.length} projeto(s) com logo definida`);
+  } else {
+    erro(`${semLogo.length} projeto(s) sem logo — o card mostra só o ícone:`);
+    semLogo.forEach((p) => info(`  "${p.nome}"`));
+    problemas++;
+  }
+
+  // a imagem referenciada existe no repositório?
+  for (const p of dados.projetos || []) {
+    if (!p.logo || !p.logo.startsWith("/")) continue;
+    const disco = path.join(RAIZ, "public", p.logo);
+    if (fs.existsSync(disco)) {
+      ok(`${p.logo} existe em public/`);
+    } else {
+      erro(`${p.logo} NÃO existe em public/ — imagem quebrada`);
+      problemas++;
+    }
+  }
+
+  if (dados.fotoUrl && dados.fotoUrl.startsWith("/uploads/")) {
+    const arq = path.join(RAIZ, "public", dados.fotoUrl);
+    if (!fs.existsSync(arq)) {
+      aviso(`fotoUrl ${dados.fotoUrl} não está no repositório (uploads é ignorado)`);
+    }
+  }
+} catch (e) {
+  erro(`não consegui ler deploy/render/dados.json: ${e.message}`);
+  problemas++;
+}
+
+/* ─────────────────────────────────────────────────────────────
    5. Segredos para colar no painel
    ───────────────────────────────────────────────────────────── */
 console.log(`\n${NEG}5. Variáveis para o painel (Environment)${FIM}`);

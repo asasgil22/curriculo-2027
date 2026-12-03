@@ -168,11 +168,31 @@ O painel `/admin` abre, mas o que você salvar por ele pode sumir.
 
 ## Publicando uma alteração de conteúdo no plano Starter
 
-**Pelo painel:** entre em `/admin`, edite, salve. Fica salvo no disco.
+**Pelo painel:** entre em `/admin`, edite, salve. Fica salvo no disco. É o jeito
+normal.
 
-**Pelo arquivo (opcional):** edite `deploy/render/dados.json` e faça commit.
-Atenção: isso **só tem efeito se o banco for recriado** — com disco em uso, o
-arquivo é ignorado depois da primeira execução.
+**Pelo `dados.json` (funciona também):** edite `deploy/render/dados.json` e faça
+commit. Na próxima execução o app compara o hash do arquivo com o da última
+importação e, se mudou, **reaplica o conteúdo no banco**. Você vê no log:
+
+```
+[db] semente alterada: conteúdo de dados.json reaplicado.
+```
+
+> ⚠️ Reaplicar **sobrescreve** o que foi editado pelo painel. Use o `dados.json`
+> como fonte quando quiser empurrar uma versão do repositório por cima.
+
+---
+
+## O que conferir quando algo não aparece
+
+| Sintoma | Causa provável |
+|---|---|
+| Logos/imagens não aparecem | o `dados.json` do commit não tem `logo` preenchido |
+| Alteração no `dados.json` não chegou | o banco já existia e a semente não mudou |
+| `/admin` diz "Login não configurado" | falta `ADMIN_PASS` em Environment |
+| `/admin` diz "usuário ou senha incorretos" | `ADMIN_USER` diferente de `admin` |
+| Mudança de código não apareceu | o deploy não rodou o commit novo |
 
 ---
 

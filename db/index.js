@@ -434,19 +434,78 @@ function importarJson(caminhoJson) {
  */
 function semearSeVazio() {
   try {
-    if (!bancoVazio()) return false;
     const fs = require("fs");
     const path = require("path");
-    // No Render (plano free) o conteúdo vive em deploy/render/dados.json,
-    // apontado por DADOS_JSON. Sem a variável, usa o dados.json da raiz.
+    // No Render o conteúdo vive em deploy/render/dados.json, apontado por
+    // DADOS_JSON. Sem a variável, usa o dados.json da raiz.
     const caminho =
       process.env.DADOS_JSON || path.join(__dirname, "..", "dados.json");
     if (!fs.existsSync(caminho)) return false;
+
+    if (!bancoVazio()) {
+      // Banco já existe. Por padrão ele manda — mas se a semente mudou desde a
+      // última importação, o conteúdo novo é aplicado. Sem isso, uma correção
+      // no dados.json nunca chega ao banco que já está no disco.
+      if (sementeInalterada()) return false;
+      importarJson(caminho);
+      console.log("[db] semente alterada: conteúdo de dados.json reaplicado.");
+      return true;
+    }
+
     importarJson(caminho);
+    marcarSemente(caminho);
     console.log("[db] banco vazio: dados.json importado na primeira execução.");
     return true;
   } catch (e) {
     console.warn("[db] não foi possível semear o banco:", e.message);
+    return false;
+  }
+}
+
+/* ---------- controle da semente (hash do dados.json) ---------- */
+/*
+ * Guarda o hash do último dados.json importado numa tabela própria. Se o
+ * arquivo mudar, o conteúdo é reaplicado mesmo com o banco já populado.
+ */
+function criarControleSemente() {
+  db.exec(`CREATE TABLE IF NOT EXISTS _semente (
+    chave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+  )`);
+}
+
+function hashArquivo(caminho) {
+  const fs = require("fs");
+  const crypto = require("crypto");
+  return crypto.createHash("sha256").update(fs.readFileSync(caminho)).digest("hex");
+}
+
+function marcarSemente(caminho) {
+  try {
+    criarControleSemente();
+    db.prepare(
+      "INSERT INTO _semente (chave, valor) VALUES ('dados_json', ?) " +
+        "ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor"
+    ).run(hashArquivo(caminho));
+  } catch (e) {
+    console.warn("[db] não foi possível registrar o hash da semente:", e.message);
+  }
+}
+
+function sementeInalterada() {
+  try {
+    criarControleSemente();
+    const linha = db
+      .prepare("SELECT valor FROM _semente WHERE chave = 'dados_json'")
+      .get();
+    const caminho =
+      process.env.DADOS_JSON || require("path").join(__dirname, "..", "dados.json");
+    if (!linha) {
+      // banco antigo, sem registro: considera alterada para aplicar uma vez
+      return false;
+    }
+    return linha.valor === hashArquivo(caminho);
+  } catch (e) {
     return false;
   }
 }
