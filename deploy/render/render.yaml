@@ -32,9 +32,10 @@ services:
     autoDeploy: true
 
     envVars:
-      # ── Fixa a versão do Node (evita o Render escolher uma antiga) ──
-      - key: NODE_VERSION
-        value: 22.23.5
+      # ── Versão do Node ──
+      # A fonte de verdade é o arquivo .node-version na raiz do repositório.
+      # O Render escolheu o v26 (LTS mais novo) quando não havia esse arquivo,
+      # e o better-sqlite3 não compila nele.
 
       # ── Usuário do painel ──
       - key: ADMIN_USER
