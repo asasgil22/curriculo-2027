@@ -44,6 +44,32 @@ o Render refaz o deploy e o banco é semeado de novo.
 
 ---
 
+## Verificar a preparação antes do deploy
+
+Rode este script **no seu computador**, antes de mexer no painel:
+
+```bash
+npm run render:preparar          # só verifica e mostra o relatório
+npm run render:preparar:aplicar  # corrige o que for seguro
+```
+
+Ele confere:
+
+| Item | O que olha |
+|---|---|
+| Node | `.node-version` fixado em 22.23.5 |
+| better-sqlite3 | versão que compila no Node do Render |
+| Arquivos | `render.yaml`, `dados.json`, este guia |
+| render.yaml | plano, build, start, health check, disco, segredos |
+| Projeto | `/health`, `DATA_DIR`, `UPLOADS_DIR`, `DADOS_JSON` |
+
+E no fim **gera um `SESSION_SECRET` novo**, pronto para colar no painel.
+
+O `--aplicar` só toca em `.node-version` e `package.json`. Nunca escreve em
+`app.js`, `views/` ou `db/`.
+
+---
+
 ## Passo a passo — plano Starter com disco (recomendado)
 
 O `render.yaml` já está configurado assim: **plan: starter** + disco de 1 GB
