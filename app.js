@@ -93,7 +93,7 @@ app.get("/logout", (req, res) => {
 });
 
 app.get("/admin", verificarAutenticacao, (req, res) => {
-  res.render("admin", db.lerTudo());
+  res.render("admin", { ...db.lerTudo(), modoLeitura: MODO_LEITURA });
 });
 
 app.post("/admin", verificarAutenticacao, (req, res, next) => {
@@ -111,10 +111,27 @@ app.post("/admin", verificarAutenticacao, (req, res, next) => {
   });
 });
 
+/* ---------- modo leitura (Render plano free, sem disco persistente) ---------- */
+/*
+ * RENDER_READONLY=true  → o painel avisa que as alterações podem não sobreviver
+ *                         a um deploy ou spin-down. Não bloqueia nada:
+ *                         apenas informa, para não surpreender ninguém.
+ */
+const MODO_LEITURA = String(process.env.RENDER_READONLY || "").toLowerCase() === "true";
+if (MODO_LEITURA) {
+  console.warn("[aviso] RENDER_READONLY=true: sem disco persistente, " +
+               "alterações feitas pelo painel podem ser perdidas no próximo deploy.");
+}
+
 app.get("/health", (req, res) => {
   try {
     db.db.prepare("SELECT 1").get();
-    res.status(200).json({ status: "ok", banco: "sqlite", arquivo: db.ARQ_BANCO });
+    res.status(200).json({
+      status: "ok",
+      banco: "sqlite",
+      arquivo: db.ARQ_BANCO,
+      persistente: !MODO_LEITURA,
+    });
   } catch (e) {
     res.status(500).json({ status: "erro", mensagem: e.message });
   }

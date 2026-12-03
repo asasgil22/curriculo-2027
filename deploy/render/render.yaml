@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  render.yaml — Infrastructure as Code para o Render
+#  Currículo 2027 (Sergio Gil)
+#
+#  COMO USAR:
+#    1. No painel do Render: New → Blueprint
+#    2. Selecione o repositório asasgil22/curriculo-2027
+#    3. O Render lê este arquivo e cria o serviço sozinho
+#    4. Depois, em Environment, preencha ADMIN_PASS e SESSION_SECRET
+#       (os dois marcados com sync: false não ficam no Git)
+#
+#  CENÁRIO: plano FREE (sem disco persistente)
+#    → O banco SQLite e os uploads NÃO sobrevivem a deploy nem a spin-down.
+#    → O site fica público e funcional em modo LEITURA.
+#    → O painel /admin funciona, mas o que você salvar por ele pode sumir.
+#    → Para editar o conteúdo de forma permanente: edite dados.json e faça commit.
+#
+#  Para o painel funcionar de verdade, troque plan: free por plan: starter e
+#  descomente o bloco "disk:" mais abaixo. Veja deploy/render/LEIA-ME.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: curriculo-2027
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    rootDir: .
+    buildCommand: npm install
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+
+    envVars:
+      # ── Fixa a versão do Node (evita o Render escolher uma antiga) ──
+      - key: NODE_VERSION
+        value: 22.23.5
+
+      # ── Modo de operação: "leitura" avisa o admin que não há disco ──
+      - key: RENDER_READONLY
+        value: "true"
+
+      # ── Usuário do painel ──
+      - key: ADMIN_USER
+        value: admin
+
+      # ── Segredos: NÃO ficam no Git, você preenche no painel ──
+      - key: ADMIN_PASS
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+      # ── Banco: usa o caminho padrão do projeto (data/curriculo.db) ──
+      # Em plano pago com disco, aponte para o disco montado:
+      # - key: DATA_DIR
+      #   value: /var/data
+
+    # ── DISCO PERSISTENTE — só existe no plano pago ──
+    # Descomente as linhas abaixo junto com a troca de plan: free → starter.
+    # disk:
+    #   name: curriculo-dados
+    #   mountPath: /var/data
+    #   sizeGB: 1

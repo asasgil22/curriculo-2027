@@ -9,6 +9,9 @@
   "name": "curriculo-sergio",
   "version": "2.0.0",
   "main": "app.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node app.js",
     "importar": "node scripts/importar-json.js",
