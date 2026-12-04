@@ -281,11 +281,10 @@
         /* ---- Card de projeto: sem capa (a arte genérica só poluía) ---- */
         .proj-body { padding: 24px 24px 20px; }
         .proj-nome { font-size: 1.22rem; letter-spacing: -0.01em; margin: 0 0 8px; }
-        .proj-card::before {
-            content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 1;
-            background: linear-gradient(90deg, var(--proj-cor, var(--timeline-dot)), transparent 85%);
-            opacity: .85;
-        }
+        /* a linha superior na cor do projeto atrapalhava: aparecia à frente da capa
+           e no card em repouso. Removida — a cor do projeto fica na própria capa
+           e no hover, como no site de referência */
+        .proj-card::before { content: none; }
         .proj-desc { font-size: 0.9rem; line-height: 1.55; }
 
         /* ---- Cards de projeto v2: capa com ícone + aura + hover ---- */
