@@ -52,6 +52,14 @@
         body { background: var(--bg-body-gradient); background-attachment: fixed; font-family: 'Inter', sans-serif; color: var(--text-main); -webkit-font-smoothing: antialiased; min-height: 100vh; overflow-x: hidden; }
         .content-card, .header-card, body { transition: border-color 0.4s ease, color 0.3s ease, background-color 0.4s ease; }
         .main-container { max-width: 1140px; margin: 50px auto; padding: 0 24px; }
+        /* respiro no topo do celular (o botão de tema fica fixo ali) */
+        @media (max-width: 575.98px) {
+            .main-container { margin-top: 74px; padding: 0 16px; }
+            .header-card { padding: 28px 22px; }
+            .content-card { padding: 26px 22px; }
+            .header-title { font-size: 2.2rem; }
+            .header-subtitle { font-size: 1.05rem; }
+        }
         
         /* ===== Preload v2: marca + anel de progresso real + saída cinematográfica ===== */
         #preloader {
@@ -271,8 +279,19 @@
         .proj-links a { font-size: 0.82rem; font-weight: 600; margin-right: 14px; text-decoration: none; color: var(--text-main); }
         .proj-links a:hover { color: var(--timeline-dot); }
 
+        /* ---- Card de projeto: sem capa (a arte genérica só poluía) ---- */
+        .proj-body { padding: 24px 24px 20px; }
+        .proj-nome { font-size: 1.22rem; letter-spacing: -0.01em; margin: 0 0 8px; }
+        .proj-card::before {
+            content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: 1;
+            background: linear-gradient(90deg, var(--proj-cor, var(--timeline-dot)), transparent 85%);
+            opacity: .85;
+        }
+        .proj-desc { font-size: 0.9rem; line-height: 1.55; }
+
         /* ---- Cards de projeto v2: capa com ícone + aura + hover ---- */
         .proj-card { position: relative; }
+        .proj-live { position: absolute; top: 14px; right: 14px; z-index: 2; }
         .proj-card::after {
             content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
             background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 0%), rgba(16,185,129,0.10), transparent 40%);
@@ -297,7 +316,7 @@
         }
         .proj-card:hover .proj-capa-icone { transform: scale(1.12) rotate(-4deg); }
         .proj-live {
-            position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 6px;
+            position: absolute; top: 14px; right: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
             font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
             padding: 4px 9px; border-radius: 50px; color: var(--timeline-dot);
             background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35);
@@ -755,7 +774,8 @@
     <div class="card header-card">
         <div class="row align-items-center text-center text-md-start">
             <div class="col-md-auto mb-4 mb-md-0 pe-md-4">
-                <img src="<%= typeof fotoUrl !== 'undefined' && fotoUrl ? fotoUrl : 'https://media.licdn.com/dms/image/v2/D4D03AQFFUGOWZq99eA/profile-displayphoto-crop_800_800/B4DZ49IDv2KAAI-/0/1779141985785?e=1780531200&v=beta&t=nhqjBOUx95K8WwqDIHwiz4trrtl13I2bSt59WeseVvE' %>" alt="<%= nome %>" class="profile-img" data-tilt data-tilt-scale="1.05" data-tilt-max="15">
+                <% const FOTO_PADRAO = 'https://media.licdn.com/dms/image/v2/D4D03AQFFUGOWZq99eA/profile-displayphoto-crop_800_800/B4DZ49IDv2KAAI-/0/1779141985785?e=1780531200&v=beta&t=nhqjBOUx95K8WwqDIHwiz4trrtl13I2bSt59WeseVvE'; %>
+                <img src="<%= typeof fotoUrl !== 'undefined' && fotoUrl ? fotoUrl : FOTO_PADRAO %>" data-fallback="<%= FOTO_PADRAO %>" onerror="this.onerror=null; this.src=this.dataset.fallback;" alt="<%= nome %>" class="profile-img" data-tilt data-tilt-scale="1.05" data-tilt-max="15">
             </div>
             <div class="col-md">
                 <h1 class="header-title"><%= nome %></h1>
@@ -838,17 +858,8 @@
                     <div class="proj-card<%= p.cor ? ' proj-cor' : '' %>"<% if (p.cor) { %> style="--proj-cor: <%= p.cor %>"<% } %>>
                         <% if (p.imagem) { %>
                             <img class="proj-img" src="<%= p.imagem %>" alt="<%= p.nome %>" loading="lazy">
-                        <% } else if (p.logo) { %>
-                            <div class="proj-capa logo-cheia">
-                                <img class="proj-capa-logo" src="<%= p.logo %>" alt="Logo de <%= p.nome %>" loading="lazy">
-                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
-                            </div>
-                        <% } else { %>
-                            <div class="proj-capa">
-                                <i class="bi <%= p.icone || 'bi-code-slash' %> proj-capa-icone"></i>
-                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
-                            </div>
                         <% } %>
+                        <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
                         <div class="proj-body">
                             <%# numeração visível apenas no painel admin, para localizar o card %>
                             <div class="proj-nome"><%= p.nome %></div>
@@ -889,16 +900,6 @@
                     <div class="proj-card<%= p.cor ? ' proj-cor' : '' %>"<% if (p.cor) { %> style="--proj-cor: <%= p.cor %>"<% } %>>
                         <% if (p.imagem) { %>
                             <img class="proj-img" src="<%= p.imagem %>" alt="<%= p.nome %>" loading="lazy">
-                        <% } else if (p.logo) { %>
-                            <div class="proj-capa logo-cheia">
-                                <img class="proj-capa-logo" src="<%= p.logo %>" alt="Logo de <%= p.nome %>" loading="lazy">
-                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
-                            </div>
-                        <% } else { %>
-                            <div class="proj-capa">
-                                <i class="bi <%= p.icone || 'bi-code-slash' %> proj-capa-icone"></i>
-                                <% if (p.demo) { %><span class="proj-live"><span class="ponto"></span>Online</span><% } %>
-                            </div>
                         <% } %>
                         <div class="proj-body">
                             <%# numeração visível apenas no painel admin, para localizar o card %>
