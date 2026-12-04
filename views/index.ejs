@@ -506,7 +506,10 @@
                 .content-card {
                     animation: cardEntra linear backwards;
                     animation-timeline: view();
-                    animation-range: entry 0% entry 30%;
+                    /* card alto nunca "terminava" a entrada: ficava opaco 0 na
+                       parte de baixo (a Experiência Profissional sumia). A
+                       entrada acaba nos primeiros 30% da tela, não nos 30% do card */
+                    animation-range: entry 0% entry 200px;
                 }
                 @keyframes cardEntra {
                     from { opacity: 0; transform: translateY(18px); }
@@ -1292,13 +1295,11 @@
         if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !semMovimento) {
             gsap.registerPlugin(ScrollTrigger);
             // UM único ScrollTrigger em lote: leve, não trava a rolagem
-            ScrollTrigger.batch('.timeline-item', {
-                start: 'top 92%',
-                once: true,
-                onEnter: (lote) => gsap.fromTo(lote,
-                    { x: -18, opacity: 0 },
-                    { x: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power2.out', overwrite: true })
-            });
+            /* o GSAP deixava opacity:0 inline até o card entrar na tela; quando
+               o card é mais alto que a tela (Experiência Profissional), a parte
+               de baixo nunca era revelada e o conteúdo sumia. O item da
+               timeline agora entra pelo CSS, que não depende de rolagem. */
+            gsap.set('.timeline-item', { clearProps: 'opacity,transform' });
             // .proj-card NÃO é animado aqui: o CSS scroll-driven cuida dele
             // (dois donos no mesmo elemento = texto sumindo e rolagem travada)
         }
