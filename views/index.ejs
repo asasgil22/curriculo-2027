@@ -616,6 +616,22 @@
             transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
         }
         .whatsapp-card .form-control::placeholder { color: var(--text-subtitle); }
+        /* a área de mensagem é textarea: o texto digitado herdava o preto padrão e sumia no fundo escuro */
+        .whatsapp-card .form-control,
+        .whatsapp-card textarea.form-control {
+            color: var(--text-main);
+            caret-color: var(--timeline-dot);
+        }
+        .whatsapp-card textarea.form-control { background-color: var(--input-bg); }
+        .whatsapp-card .form-control::placeholder { color: var(--text-subtitle); opacity: 1; }
+        /* autofill do navegador não pode voltar a pintar o texto de preto */
+        .whatsapp-card .form-control:-webkit-autofill,
+        .whatsapp-card .form-control:-webkit-autofill:hover,
+        .whatsapp-card .form-control:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--text-main);
+            -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset;
+            transition: background-color 9999s ease-out 0s;
+        }
         .whatsapp-card .form-control:focus {
             border-color: var(--wa-1);
             box-shadow: 0 0 0 4px color-mix(in srgb, var(--wa-1) 18%, transparent);
