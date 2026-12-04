@@ -238,7 +238,7 @@
   "estatisticas": [],
   "projetos": [
     {
-      "nome": "Sueca Multiplayer",
+      "nome": "SuecaBet",
       "descricao": "Jogo de sueca online em tempo real: salas privadas, mesa sincronizada entre jogadores e placar ao vivo por WebSocket.",
       "stack": [
         "Next.js",
@@ -274,7 +274,7 @@
       "cor": "#e5e7eb"
     },
     {
-      "nome": "GIL IPTV",
+      "nome": "IPTVGIL",
       "descricao": "Player de IPTV multicanal com autenticação de sessão, captura automática de playlist e casca para TV webOS.",
       "stack": [
         "Hono",
