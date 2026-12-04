@@ -214,7 +214,8 @@
       "resultado": "Multiplayer em tempo real via WebSocket",
       "demo": "{{DEMO_SUECA}}",
       "repo": "",
-      "imagem": "/img/projetos/sueca.svg"
+      "imagem": "/img/projetos/sueca.svg",
+      "cor": "#3ddc97"
     },
     {
       "nome": "Arena Alvinegra",
@@ -230,7 +231,8 @@
       "resultado": "Conteúdo agregado e atualizado automaticamente",
       "demo": "{{DEMO_ARENA}}",
       "repo": "",
-      "imagem": "/img/projetos/arena.png"
+      "imagem": "/img/projetos/arena.png",
+      "cor": "#e5e7eb"
     },
     {
       "nome": "GIL IPTV",
@@ -245,7 +247,8 @@
       "resultado": "Playlist recapturada automaticamente a cada 5h",
       "demo": "{{DEMO_IPTV}}",
       "repo": "",
-      "imagem": "/img/projetos/iptv.png"
+      "imagem": "/img/projetos/iptv.png",
+      "cor": "#38bdf8"
     }
   ]
 }
