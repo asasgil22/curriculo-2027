@@ -146,7 +146,44 @@
       "instituicao": "Mercer County Community College NJ"
     }
   ],
-  "tecnologias": [],
+  "tecnologias": [
+    {
+      "nome": "Node.js",
+      "icone": "bi-code-slash"
+    },
+    {
+      "nome": "ReactJS",
+      "icone": "bi-filetype-jsx"
+    },
+    {
+      "nome": "Bootstrap 5",
+      "icone": "bi-bootstrap"
+    },
+    {
+      "nome": "Meta Ads",
+      "icone": "bi-megaphone"
+    },
+    {
+      "nome": "Google Adwords",
+      "icone": "bi-google"
+    },
+    {
+      "nome": "Tailwind",
+      "icone": "bi-palette"
+    },
+    {
+      "nome": "Gestão de TI",
+      "icone": "bi-diagram-3"
+    },
+    {
+      "nome": "SQLite",
+      "icone": "bi-database"
+    },
+    {
+      "nome": "Supabase",
+      "icone": "bi-database"
+    }
+  ],
   "atuacao": [
     {
       "nome": "Gestão de TI",
