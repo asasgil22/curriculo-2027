@@ -197,7 +197,7 @@
       "valor": 85
     }
   ],
-  "fotoUrl": "/uploads/perfil.png",
+  "fotoUrl": "/img/perfil.jpeg",
   "estatisticas": [],
   "projetos": [
     {
@@ -212,9 +212,9 @@
         "Socket.IO"
       ],
       "resultado": "Multiplayer em tempo real via WebSocket",
-      "demo": "http://192.168.1.195:3000",
+      "demo": "{{DEMO_SUECA}}",
       "repo": "",
-      "imagem": ""
+      "imagem": "/img/projetos/sueca.svg"
     },
     {
       "nome": "Arena Alvinegra",
@@ -228,9 +228,9 @@
         "EJS"
       ],
       "resultado": "Conteúdo agregado e atualizado automaticamente",
-      "demo": "http://192.168.1.195:3002",
+      "demo": "{{DEMO_ARENA}}",
       "repo": "",
-      "imagem": ""
+      "imagem": "/img/projetos/arena.png"
     },
     {
       "nome": "GIL IPTV",
@@ -243,9 +243,9 @@
         "webOS"
       ],
       "resultado": "Playlist recapturada automaticamente a cada 5h",
-      "demo": "http://192.168.1.195:8080",
+      "demo": "{{DEMO_IPTV}}",
       "repo": "",
-      "imagem": ""
+      "imagem": "/img/projetos/iptv.png"
     }
   ]
 }

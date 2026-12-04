@@ -41,11 +41,41 @@ app.use(
 /* ---------- upload de imagem ---------- */
 // No Render com disco persistente, UPLOADS_DIR aponta para o disco montado.
 // Sem a variável, continua sendo public/uploads (iMac, v2, produção).
-const DIR_UPLOADS = process.env.UPLOADS_DIR || path.join(__dirname, "public", "uploads");
-if (!fs.existsSync(DIR_UPLOADS)) fs.mkdirSync(DIR_UPLOADS, { recursive: true });
+//
+// Sem disco (plano Free), a pasta de uploads nasce vazia a cada deploy e a foto
+// enviada pelo painel some. Nesse caso a foto é gravada em public/img, que está
+// versionada no Git: ela continua valendo como padrão até alguém enviar outra.
+const DIR_IMG = path.join(__dirname, "public", "img");
 
-// Se os uploads moram fora de public/ (Render com disco), serve /uploads deles.
-const UPLOADS_EXTERNO = path.resolve(DIR_UPLOADS) !== path.resolve(__dirname, "public", "uploads");
+/*
+ * O disco do Render é temporário no plano Free e persistente no Starter. Nos
+ * dois casos, um arquivo enviado pelo painel vive fora do Git e some num
+ * redeploy. Por isso a foto enviada vai SEMPRE para public/img, junto da foto
+ * padrão versionada: se o deploy apagar o arquivo, o db/index.js volta para
+ * /img/perfil.jpeg em vez de mostrar imagem quebrada.
+ * UPLOADS_DIR continua valendo para quando o disco for o destino desejado.
+ */
+function escolherDirUploads() {
+  const pedido = process.env.UPLOADS_DIR || "";
+  if (pedido) {
+    try {
+      fs.mkdirSync(pedido, { recursive: true });
+      fs.accessSync(pedido, fs.constants.W_OK);
+      return pedido;
+    } catch (e) {
+      console.warn(`[upload] ${pedido} não gravável (${e.code || e.message}): usando public/img.`);
+    }
+  }
+  fs.mkdirSync(DIR_IMG, { recursive: true });
+  return DIR_IMG;
+}
+
+const DIR_UPLOADS = escolherDirUploads();
+
+// Se os uploads moram fora de public/, serve /uploads deles.
+const UPLOADS_EXTERNO =
+  path.resolve(DIR_UPLOADS) !== path.resolve(__dirname, "public", "img") &&
+  path.resolve(DIR_UPLOADS) !== path.resolve(__dirname, "public", "uploads");
 if (UPLOADS_EXTERNO) {
   app.use("/uploads", express.static(DIR_UPLOADS));
 }
@@ -78,17 +108,32 @@ app.get("/", (req, res) => res.render("index", db.lerTudo()));
 
 app.get("/login", (req, res) => res.render("login", { erro: null }));
 
-app.post("/login", (req, res) => {
-  const usuarioSalvo = process.env.ADMIN_USER || "admin";
-  const senhaSalva = process.env.ADMIN_PASS;
+/*
+ * Credenciais do painel.
+ * Vêm do painel do Render (ADMIN_USER / ADMIN_PASS) quando existirem. Sem a
+ * variável, vale o valor padrão do projeto: asasgil / asas18 — assim o login
+ * continua funcionando mesmo quando alguém esquece de configurar a variável.
+ * Para trocar, basta definir ADMIN_USER/ADMIN_PASS no Render.
+ */
+const ADMIN_USER_PADRAO = "asasgil";
+const ADMIN_PASS_PADRAO = "asas18";
 
-  // sem ADMIN_PASS configurada, o login fica fechado (nunca com senha no código)
+const usuarioDoPainel = () => String(process.env.ADMIN_USER || ADMIN_USER_PADRAO).trim();
+const senhaDoPainel = () => String(process.env.ADMIN_PASS || ADMIN_PASS_PADRAO).trim();
+
+app.post("/login", (req, res) => {
+  const usuarioSalvo = usuarioDoPainel();
+  const senhaSalva = senhaDoPainel();
+
   if (!senhaSalva) {
-    console.error("[erro] ADMIN_PASS não definida: login desativado.");
+    console.error("[erro] senha do painel vazia: login desativado.");
     return res.status(503).render("login", { erro: "Login não configurado no servidor." });
   }
 
-  if (req.body.usuario === usuarioSalvo && req.body.senha === senhaSalva) {
+  const usuarioDigitado = String(req.body.usuario || "").trim();
+  const senhaDigitada = String(req.body.senha || "");
+
+  if (usuarioDigitado === usuarioSalvo && senhaDigitada === senhaSalva) {
     req.session.logado = true;
     req.session.save(() => res.redirect("/admin"));
   } else {
@@ -110,8 +155,17 @@ app.post("/admin", verificarAutenticacao, (req, res, next) => {
       console.error("Falha no upload:", err.message);
       return res.status(400).render("admin", db.lerTudo());
     }
+    console.log("[upload] arquivo recebido:", req.file ? req.file.filename : "(nenhum)",
+                "| destino:", DIR_UPLOADS);
     try {
-      db.salvarTudo(req.body, req.file ? "/uploads/" + req.file.filename : "");
+      // o caminho público depende de onde o arquivo foi gravado:
+      // disco montado (/var/data/uploads) → /uploads/...  |  public/img → /img/...
+      const caminhoFoto = req.file
+        ? (path.resolve(DIR_UPLOADS) === path.resolve(DIR_IMG)
+            ? "/img/" + req.file.filename
+            : "/uploads/" + req.file.filename)
+        : "";
+      db.salvarTudo(req.body, caminhoFoto);
       res.redirect("/");
     } catch (e) {
       next(e);
@@ -150,6 +204,14 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).send("Erro interno do servidor");
 });
+
+/* diagnóstico de credenciais (nunca imprime a senha) */
+if (process.env.ADMIN_PASS) {
+  console.log(`[login] credenciais vindas das variáveis do ambiente (usuário: ${usuarioDoPainel()})`);
+} else {
+  console.warn("[login] ADMIN_PASS não definida: usando a credencial padrão do projeto. " +
+               "Defina ADMIN_USER e ADMIN_PASS no Render para trocar.");
+}
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

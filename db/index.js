@@ -113,6 +113,20 @@ function lerTudo() {
     .prepare("SELECT tipo, periodo, curso, instituicao FROM formacao ORDER BY tipo, ordem, id")
     .all();
 
+  // Foto padrão versionada no Git: usada quando o banco não tem foto ou quando
+  // a foto salva sumiu (upload feito no plano Free, sem disco, apagado no deploy).
+  const FOTO_VERSIONADA = "/img/perfil.jpeg";
+  const fotoValida = (u) => {
+    if (!u) return false;
+    if (/^https?:\/\//i.test(u)) return true;
+    try {
+      const arq = path.join(__dirname, "..", "public", String(u).replace(/^\/+/, ""));
+      return fs.existsSync(arq);
+    } catch {
+      return false;
+    }
+  };
+
   return {
     nome: p.nome || "",
     cargo: p.cargo || "",
@@ -120,7 +134,7 @@ function lerTudo() {
     telefoneLink: p.telefone_link || "",
     telefoneExibicao: p.telefone_exibicao || "",
     localizacao: p.localizacao || "",
-    fotoUrl: p.foto_url || "",
+    fotoUrl: fotoValida(p.foto_url) ? p.foto_url : FOTO_VERSIONADA,
 
     experiencias: db
       .prepare("SELECT periodo, cargo, empresa, atividades FROM experiencias ORDER BY ordem, id")
@@ -380,7 +394,8 @@ function bancoVazio() {
 }
 
 function importarJson(caminhoJson) {
-  const bruto = JSON.parse(fs.readFileSync(caminhoJson, "utf8"));
+  // os marcadores {{DEMO_...}} viram os links reais do ambiente antes de entrar
+  const bruto = aplicarPlaceholders(JSON.parse(fs.readFileSync(caminhoJson, "utf8")));
   const body = {
     nome: bruto.nome,
     cargo: bruto.cargo,
@@ -434,6 +449,10 @@ function importarJson(caminhoJson) {
  */
 function semearSeVazio() {
   try {
+    // Sem disco persistente (plano Free do Render), o banco nasce do zero a
+    // cada deploy. Isso NÃO é "alteração do dados.json": não faz sentido
+    // reimportar por hash nem poluir o log com "semente alterada".
+    const semDisco = !process.env.DATA_DIR;
     const fs = require("fs");
     const path = require("path");
     // No Render o conteúdo vive em deploy/render/dados.json, apontado por
@@ -441,6 +460,15 @@ function semearSeVazio() {
     const caminho =
       process.env.DADOS_JSON || path.join(__dirname, "..", "dados.json");
     if (!fs.existsSync(caminho)) return false;
+
+    if (semDisco) {
+      // banco novo = importa; banco já semeado nesta instância = não faz nada
+      if (!bancoVazio()) return false;
+      importarJson(caminho);
+      marcarSemente(caminho);
+      console.log("[db] banco vazio (sem disco): dados.json importado.");
+      return true;
+    }
 
     if (!bancoVazio()) {
       // Banco já existe. Por padrão ele manda — mas se a semente mudou desde a
@@ -472,6 +500,35 @@ function criarControleSemente() {
     chave TEXT PRIMARY KEY,
     valor TEXT NOT NULL
   )`);
+}
+
+/* ---------- placeholders de links (dados.json) ---------- */
+/*
+ * Os links dos projetos são diferentes no Mac, no iMac e no Render. Em vez de
+ * gravar um IP de rede local no arquivo, o dados.json traz marcadores:
+ *
+ *   {{DEMO_SUECA}}  {{DEMO_ARENA}}  {{DEMO_IPTV}}
+ *
+ * e o valor de cada um vem da variável de ambiente com o mesmo nome. Sem a
+ * variável, o marcador é removido (o card fica sem o botão "Abrir projeto"),
+ * nunca aparece na página.
+ */
+function aplicarPlaceholders(dados) {
+  const trocar = (v) =>
+    typeof v === "string"
+      ? v.replace(/\{\{([A-Z0-9_]+)\}\}/g, (_, chave) => {
+          const valor = String(process.env[chave] || "").trim();
+          return /^https?:\/\//i.test(valor) ? valor : "";
+        })
+      : v;
+
+  const saida = JSON.parse(JSON.stringify(dados));
+  for (const p of saida.projetos || []) {
+    p.demo = trocar(p.demo);
+    p.repo = trocar(p.repo);
+    if (p.imagem) p.imagem = trocar(p.imagem);
+  }
+  return saida;
 }
 
 function hashArquivo(caminho) {

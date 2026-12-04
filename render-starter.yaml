@@ -41,13 +41,23 @@ services:
       # não compila. Não declare NODE_VERSION aqui: env var perde para o arquivo.
 
       # ── Usuário do painel ──
+      # Padrão do projeto: asasgil / asas18 (o app usa isso se ADMIN_PASS não
+      # existir). Para trocar a senha, defina ADMIN_PASS em Environment.
       - key: ADMIN_USER
-        value: admin
+        value: asasgil
 
       # ── Segredos: preencher no painel, nunca no Git ──
       - key: ADMIN_PASS
         sync: false
       - key: SESSION_SECRET
+        sync: false
+
+      # ── Links dos projetos (marcadores no dados.json) ──
+      - key: DEMO_SUECA
+        sync: false
+      - key: DEMO_ARENA
+        sync: false
+      - key: DEMO_IPTV
         sync: false
 
       # ── Disco persistente: banco e uploads moram aqui ──

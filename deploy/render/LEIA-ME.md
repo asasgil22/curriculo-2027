@@ -21,6 +21,20 @@
 
 ---
 
+## Correções aplicadas em 04/12/2026 (foto, projetos e login)
+
+| Sintoma | Causa | O que foi feito |
+|---|---|---|
+| Foto de perfil some depois do deploy | a foto morava em `public/uploads`, que não vai para o Git; o banco no Free nasce vazio | foto padrão versionada em `public/img/perfil.jpeg`; upload do painel grava em `public/img`; se o arquivo sumir, a página volta para `/img/perfil.jpeg` em vez de imagem quebrada |
+| Últimos projetos sem link / com IP da rede | `dados.json` guardava `http://192.168.1.195:3000` (endereço do Mac), inútil na internet | marcadores `{{DEMO_SUECA}}`, `{{DEMO_ARENA}}`, `{{DEMO_IPTV}}` substituídos pelas variáveis de ambiente de mesmo nome; sem a variável o botão "Abrir projeto" não aparece |
+| Login não fixa usuário/senha | `render.yaml` mandava `ADMIN_USER=admin` e `ADMIN_PASS` vazio → o app desativava o login | o app tem credencial padrão `asasgil` / `asas18` (ADMIN_USER/ADMIN_PASS do Render, quando existirem, mandam); comparação com `trim()` no usuário |
+| "semente alterada" a cada boot | no Free o banco nasce vazio e o hash da semente nunca batia | sem `DATA_DIR` o app importa o `dados.json` uma vez e não fica reimportando |
+
+Para trocar a senha: Environment → `ADMIN_PASS`. Para os projetos: Environment →
+`DEMO_SUECA`, `DEMO_ARENA`, `DEMO_IPTV` (URL pública de cada um).
+
+---
+
 ## Plano usado hoje: **Free**
 
 O `render.yaml` da raiz está configurado para o plano gratuito. A variante paga

@@ -42,12 +42,18 @@ services:
 
       # ── Usuário do painel ──
       - key: ADMIN_USER
-        value: admin
+        value: asasgil
 
       # ── Segredos: preencher no painel, nunca no Git ──
       - key: ADMIN_PASS
         sync: false
       - key: SESSION_SECRET
+        sync: false
+      - key: DEMO_SUECA
+        sync: false
+      - key: DEMO_ARENA
+        sync: false
+      - key: DEMO_IPTV
         sync: false
 
       # ── Disco persistente: banco e uploads moram aqui ──
