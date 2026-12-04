@@ -1,9 +1,9 @@
 {
   "nome": "Sérgio Gil",
   "cargo": "Gestor de TI | Analista de Marketing Digital | Desenvolvedor Web",
-  "email": "seu-email@exemplo.com",
-  "telefoneLink": "5511999999999",
-  "telefoneExibicao": "(11) 99999-9999",
+  "email": "sergil@sapo.pt",
+  "telefoneLink": "+5521988525110",
+  "telefoneExibicao": "(21) 98852-5110",
   "localizacao": "Niterói - RJ",
   "experiencias": [
     {
@@ -234,7 +234,7 @@
       "valor": 85
     }
   ],
-  "fotoUrl": "",
+  "fotoUrl": "/img/perfil.jpeg",
   "estatisticas": [],
   "projetos": [
     {
