@@ -212,7 +212,7 @@
         "Socket.IO"
       ],
       "resultado": "Multiplayer em tempo real via WebSocket",
-      "demo": "{{DEMO_SUECA}}",
+      "demo": "https://suecabet.netgil.com.br",
       "repo": "",
       "imagem": "/img/projetos/sueca.svg",
       "logo": "/img/projetos/sueca.svg",
@@ -230,7 +230,7 @@
         "EJS"
       ],
       "resultado": "Conteúdo agregado e atualizado automaticamente",
-      "demo": "{{DEMO_ARENA}}",
+      "demo": "https://arena.netgil.com.br",
       "repo": "",
       "imagem": "/img/projetos/arena.png",
       "logo": "/img/projetos/arena.png",
@@ -247,7 +247,7 @@
         "webOS"
       ],
       "resultado": "Playlist recapturada automaticamente a cada 5h",
-      "demo": "{{DEMO_IPTV}}",
+      "demo": "https://iptvdemo.netgil.com.br",
       "repo": "",
       "imagem": "/img/projetos/iptv.png",
       "logo": "/img/projetos/iptv.png",
