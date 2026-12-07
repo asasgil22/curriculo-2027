@@ -199,6 +199,54 @@ app.get("/health", (req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Currículo no formato Europass (A4, 3 páginas).
+//  · /curriculo/europass  → HTML do modelo, montado do banco (db.lerTudo)
+//  · /curriculo.pdf       → o PDF pronto (public/Curriculo-Europass-Sergio-Gil.pdf)
+//
+// Por que não gerar o PDF aqui: no Render não existe Chrome para imprimir HTML.
+// O PDF é gerado no iMac (que tem Chrome) e vai versionado no repositório.
+// Quando o conteúdo mudar, gere o PDF de novo e faça commit.
+// ---------------------------------------------------------------------------
+const PDF_PRONTOS = [
+  "Curriculo-Europass-Sergio-Gil.pdf",
+  path.join("europass", "Curriculo-Europass-Sergio-Gil.pdf"),
+];
+
+function arquivoDoPdf() {
+  for (const rel of PDF_PRONTOS) {
+    const abs = path.join(__dirname, "public", rel);
+    if (fs.existsSync(abs)) return abs;
+  }
+  return null;
+}
+
+app.get("/curriculo/europass", (req, res) => {
+  try {
+    res.render("europass", db.lerTudo());
+  } catch (e) {
+    console.error("Falha ao montar o modelo Europass:", e.message);
+    res.status(500).send("Não consegui montar o modelo Europass.");
+  }
+});
+
+app.get("/curriculo.pdf", (req, res) => {
+  const arq = arquivoDoPdf();
+  if (!arq) {
+    return res
+      .status(404)
+      .type("text/plain")
+      .send("PDF do currículo não encontrado no repositório.");
+  }
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    'inline; filename="' + path.basename(arq) + '"',
+  );
+  res.setHeader("Cache-Control", "public, max-age=300");
+  res.sendFile(arq);
+});
+
 app.use((req, res) => res.status(404).send("Página não encontrada"));
 app.use((err, req, res, next) => {
   console.error(err);
